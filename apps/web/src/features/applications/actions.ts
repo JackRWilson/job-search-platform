@@ -31,7 +31,7 @@ export async function createApplication(
         return { error: "Couldn't save the application. Please try again.", success: false };
     }
 
-    revalidatePath("/applications");
+    revalidatePath("/applications", "layout");
     return { error: null, success: true };
 }
 
@@ -66,7 +66,7 @@ export async function updateApplication(
         return { error: "Application not found. It may have been deleted.", success: false };
     }
 
-    revalidatePath("/applications");
+    revalidatePath("/applications", "layout");
     return { error: null, success: true };
 }
 
@@ -88,7 +88,7 @@ export async function updateApplicationStatus(
     if (error) return { error: "Couldn't update the status. Please try again." };
     if (!data || data.length === 0) return { error: "Application not found." };
 
-    revalidatePath("/applications");
+    revalidatePath("/applications", "layout");
     return { error: null };
 }
 
@@ -107,6 +107,6 @@ export async function deleteApplication(applicationId: string): Promise<ActionRe
     if (error) return { error: "Couldn't delete the application. Please try again." };
     if (!data || data.length === 0) return { error: "Application not found." };
 
-    revalidatePath("/applications");
+    revalidatePath("/applications", "layout");
     return { error: null };
 }

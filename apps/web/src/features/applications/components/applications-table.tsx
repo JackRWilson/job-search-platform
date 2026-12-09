@@ -13,6 +13,7 @@ import { DeleteApplicationButton } from "./delete-application-button";
 import { EditApplicationDialog } from "./edit-application-dialog";
 import { SortableHead } from "./sortable-head";
 import { StatusSelect } from "./status-select";
+import Link from "next/link";
 
 export function ApplicationsTable({
     applications,
@@ -44,7 +45,14 @@ export function ApplicationsTable({
                         const label = `${application.job_title} at ${application.company_name}`;
                         return (
                             <TableRow key={application.application_id}>
-                                <TableCell className="font-medium">{application.job_title}</TableCell>
+                                <TableCell className="font-medium">
+                                    <Link
+                                        href={`/applications/${application.application_id}`}
+                                        className="underline-offset-4 hover:underline"
+                                    >
+                                        {application.job_title}
+                                    </Link>
+                                </TableCell>
                                 <TableCell>{application.company_name}</TableCell>
                                 <TableCell>{application.location ?? "—"}</TableCell>
                                 <TableCell>{formatDate(application.application_date)}</TableCell>

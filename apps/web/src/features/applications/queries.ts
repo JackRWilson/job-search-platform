@@ -1,6 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server-client";
 import type { ApplicationFilters } from "./filters";
-import type { ApplicationRow, StatusRow } from "./types";
+import type { ApplicationRow, StatusHistoryRow, StatusRow } from "./types";
 
 // Escape LIKE wildcards so a search for "100%" matches a literal percent sign.
 function likePattern(value: string): string {
@@ -105,5 +105,29 @@ export async function listStatuses(): Promise<StatusRow[]> {
         .order("sort_order");
 
     if (error) throw new Error(`Failed to load statuses: ${error.message}`);
+    return data;
+}
+
+export async function getApplication(applicationId: string): Promise<ApplicationRow | null> {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+        .from("applications")
+        .select("*")
+        .eq("application_id", applicationId)
+        .maybeSingle();
+
+    if (error) throw new Error(`Failed to load application: ${error.message}`);
+    return data;
+}
+
+export async function listStatusHistory(applicationId: string): Promise<StatusHistoryRow[]> {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+        .from("application_status_history")
+        .select("*")
+        .eq("application_id", applicationId)
+        .order("changed_at", { ascending: false });
+
+    if (error) throw new Error(`Failed to load status history: ${error.message}`);
     return data;
 }

@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { navigation } from "@/config/navigation";
 
-export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-    const pathname = usePathname();
+type NavListProps = {
+    pathname: string | null;
+    onNavigate?: () => void;
+};
 
+// Pure rendering: given a pathname (or null while it's unknown), draw the links.
+function NavList({ pathname, onNavigate }: NavListProps) {
     return (
         <nav className="flex flex-col gap-1">
             {navigation.map(({ href, label, icon: Icon }) => {
-                const active = pathname === href || pathname.startsWith(`${href}/`);
+                const active =
+                    pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
                 return (
                     <Link
                         key={href}
@@ -30,5 +36,19 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 );
             })}
         </nav>
+    );
+}
+
+// The only component that reads the URL, so it's the only one that has to wait for it.
+function ActiveNavList({ onNavigate }: { onNavigate?: () => void }) {
+    const pathname = usePathname();
+    return <NavList pathname={pathname} onNavigate={onNavigate} />;
+}
+
+export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+    return (
+        <Suspense fallback={<NavList pathname={null} onNavigate={onNavigate} />}>
+            <ActiveNavList onNavigate={onNavigate} />
+        </Suspense>
     );
 }
