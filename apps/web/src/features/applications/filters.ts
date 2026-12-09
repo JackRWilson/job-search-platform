@@ -52,6 +52,7 @@ const filtersSchema = z.object({
     applied_to: dateParam,
     sort: z.preprocess(firstValue, z.enum(SORT_FIELDS)).catch("created_at"),
     dir: z.preprocess(firstValue, z.enum(["asc", "desc"])).catch("desc"),
+    view: z.preprocess(firstValue, z.enum(["table", "board"])).catch("table"),
 });
 
 export type ApplicationFilters = z.infer<typeof filtersSchema>;
@@ -94,6 +95,7 @@ export function toSearchParams(filters: ApplicationFilters): URLSearchParams {
         params.set("sort", filters.sort);
         params.set("dir", filters.dir);
     }
+    if (filters.view !== "table") params.set("view", filters.view);
     return params;
 }
 
@@ -112,4 +114,9 @@ export function sortHref(filters: ApplicationFilters, field: SortField): string 
                 : "asc"
             : DEFAULT_DIRECTION[field];
     return applicationsHref({ ...filters, sort: field, dir });
+}
+
+// "Clear filters" resets everything except which view you're on.
+export function clearFiltersHref(filters: ApplicationFilters): string {
+    return filters.view === "table" ? "/applications" : `/applications?view=${filters.view}`;
 }

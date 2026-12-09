@@ -10,7 +10,12 @@ import {
     WORK_ARRANGEMENT_LABELS,
     WORK_ARRANGEMENT_VALUES,
 } from "../constants";
-import { hasActiveFilters, toSearchParams, type ApplicationFilters } from "../filters";
+import {
+    clearFiltersHref,
+    hasActiveFilters,
+    toSearchParams,
+    type ApplicationFilters
+} from "../filters";
 import type { StatusRow } from "../types";
 
 function FilterField({
@@ -49,6 +54,7 @@ export function FilterBar({
         >
             <input type="hidden" name="sort" value={filters.sort} />
             <input type="hidden" name="dir" value={filters.dir} />
+            <input type="hidden" name="view" value={filters.view} />
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <FilterField label="Search" htmlFor="q">
@@ -128,7 +134,7 @@ export function FilterBar({
                 <Button type="submit">Apply filters</Button>
                 {hasActiveFilters(filters) && (
                     <Button variant="ghost" asChild>
-                        <Link href="/applications">Clear filters</Link>
+                        <Link href={clearFiltersHref(filters)}>Clear filters</Link>
                     </Button>
                 )}
             </div>

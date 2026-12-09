@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { ApplicationsTable } from "@/features/applications/components/applications-table";
 import { FilterBar } from "@/features/applications/components/filter-bar";
-import { parseFilters } from "@/features/applications/filters";
+import { KanbanBoard } from "@/features/applications/components/kanban-board";
+import { ViewToggle } from "@/features/applications/components/view-toggle";
+import { clearFiltersHref, parseFilters } from "@/features/applications/filters";
 import {
   countApplications,
   listApplications,
@@ -28,7 +30,12 @@ async function ApplicationsContent({ searchParams }: { searchParams: SearchParam
       <PageHeader
         title="Applications"
         description="Track every application from interested to offer."
-        actions={<AddApplicationDialog statuses={statuses} />}
+        actions={
+          <div className="flex items-center gap-2">
+            <ViewToggle filters={filters} />
+            <AddApplicationDialog statuses={statuses} />
+          </div>
+        }
       />
 
       {total === 0 ? (
@@ -48,9 +55,11 @@ async function ApplicationsContent({ searchParams }: { searchParams: SearchParam
                 No applications match these filters.
               </p>
               <Button variant="outline" asChild>
-                <Link href="/applications">Clear filters</Link>
+                <Link href={clearFiltersHref(filters)}>Clear filters</Link>
               </Button>
             </div>
+          ) : filters.view === "board" ? (
+            <KanbanBoard applications={applications} statuses={statuses} />
           ) : (
             <ApplicationsTable
               applications={applications}
