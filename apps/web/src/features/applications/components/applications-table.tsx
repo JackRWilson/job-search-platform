@@ -6,18 +6,22 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import type { ApplicationFilters } from "../filters";
 import { formatDate, formatSalary } from "../format";
 import type { ApplicationRow, StatusRow } from "../types";
 import { DeleteApplicationButton } from "./delete-application-button";
 import { EditApplicationDialog } from "./edit-application-dialog";
+import { SortableHead } from "./sortable-head";
 import { StatusSelect } from "./status-select";
 
 export function ApplicationsTable({
     applications,
     statuses,
+    filters,
 }: {
     applications: ApplicationRow[];
     statuses: StatusRow[];
+    filters: ApplicationFilters;
 }) {
     return (
         <div className="rounded-lg border">
@@ -25,11 +29,11 @@ export function ApplicationsTable({
                 <TableHeader>
                     <TableRow>
                         <TableHead>Job title</TableHead>
-                        <TableHead>Company</TableHead>
+                        <SortableHead field="company_name" label="Company" filters={filters} />
                         <TableHead>Location</TableHead>
-                        <TableHead>Date applied</TableHead>
-                        <TableHead>Salary</TableHead>
-                        <TableHead>Status</TableHead>
+                        <SortableHead field="application_date" label="Date applied" filters={filters} />
+                        <SortableHead field="salary" label="Salary" filters={filters} />
+                        <SortableHead field="status" label="Status" filters={filters} />
                         <TableHead className="w-24">
                             <span className="sr-only">Actions</span>
                         </TableHead>

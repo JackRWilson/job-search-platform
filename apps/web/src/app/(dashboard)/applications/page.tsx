@@ -1,14 +1,27 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { ApplicationsTable } from "@/features/applications/components/applications-table";
-import { listApplications, listStatuses } from "@/features/applications/queries";
+import { FilterBar } from "@/features/applications/components/filter-bar";
+import { parseFilters } from "@/features/applications/filters";
+import {
+  countApplications,
+  listApplications,
+  listStatuses,
+} from "@/features/applications/queries";
 
-async function ApplicationsContent() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+async function ApplicationsContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  const [applications, statuses] = await Promise.all([listApplications(), listStatuses()]);
+  const filters = parseFilters(await searchParams);
+
+  const [statuses, total] = await Promise.all([listStatuses(), countApplications()]);
+  const applications = await listApplications(filters, statuses);
 
   return (
     <>
@@ -17,22 +30,44 @@ async function ApplicationsContent() {
         description="Track every application from interested to offer."
         actions={<AddApplicationDialog statuses={statuses} />}
       />
-      {applications.length === 0 ? (
+
+      {total === 0 ? (
         <EmptyState
           title="No applications yet"
           description="Add your first application to start tracking your search."
         />
       ) : (
-        <ApplicationsTable applications={applications} statuses={statuses} />
+        <>
+          <FilterBar filters={filters} statuses={statuses} />
+          <p className="mb-2 text-sm text-muted-foreground">
+            Showing {applications.length} of {total}
+          </p>
+          {applications.length === 0 ? (
+            <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center">
+              <p className="text-sm text-muted-foreground">
+                No applications match these filters.
+              </p>
+              <Button variant="outline" asChild>
+                <Link href="/applications">Clear filters</Link>
+              </Button>
+            </div>
+          ) : (
+            <ApplicationsTable
+              applications={applications}
+              statuses={statuses}
+              filters={filters}
+            />
+          )}
+        </>
       )}
     </>
   );
 }
 
-export default function ApplicationsPage() {
+export default function ApplicationsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Loading applications...</p>}>
-      <ApplicationsContent />
+      <ApplicationsContent searchParams={searchParams} />
     </Suspense>
   );
 }
