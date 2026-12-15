@@ -324,7 +324,79 @@ details.versions summary:hover { color: var(--text); }
   animation: fade .15s; font-size: 13.5px;
 }
 .toast.error { background: var(--danger); color: #fff; }
+.menu-field { display: block; font-size: 13px; padding: 7px 10px; }
+.menu-field select { margin-left: 4px; }
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; white-space: nowrap;
+  background: var(--text); color: var(--bg); font-size: 12.5px; padding: 6px 10px; border-radius: 7px; box-shadow: var(--shadow);
+}
 
+/* ---------- "no reply yet" banner ---------- */
+.banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; padding: 10px 14px;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius: var(--radius);
+}
+.banner > svg { color: var(--accent); flex: none; }
+.banner-text { flex: 1; min-width: 260px; }
+.banner select, .menu-field select { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 1px 4px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 500; font-size: 13px;
+}
+.chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 6px; font-size: 16px; line-height: 1; }
+.resume-link { color: var(--muted); display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.resume-link:hover { color: var(--accent); }
+
+/* ---------- quick add from a job link ---------- */
+.quick-link { margin-bottom: 20px; }
+.quick-link input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; background: var(--bg); }
+.quick-link input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.quick-link .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.quick-link .hint.ok { color: var(--accent); }
+
+/* ---------- resume detail ---------- */
+.back { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0; margin-bottom: 16px; font-size: 13px; }
+.back:hover { color: var(--text); }
+.doc-open { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.doc-open:hover { color: var(--accent); text-decoration: underline; }
+.detail-head { display: flex; gap: 16px; align-items: center; }
+.detail-head .file-icon { width: 44px; height: 54px; font-size: 11px; }
+.stat-sub { font-size: 12px; color: var(--muted); }
+.note { color: var(--muted); margin: -14px 0 26px; }
+.section-h { font-size: 15px; font-weight: 600; margin: 0 0 12px; letter-spacing: -.01em; }
+
+/* ---------- insights ---------- */
+.ins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; min-width: 0; margin-bottom: 16px; }
+.ins-grid .panel { margin-bottom: 0; }
+.panel h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.panel-sub { color: var(--muted); font-size: 13px; margin: 2px 0 16px; }
+.funnel-row { display: grid; grid-template-columns: 120px 1fr 96px; align-items: center; gap: 12px; padding: 5px 0; }
+.funnel-row .track { height: 22px; }
+.track { background: var(--hover); border-radius: 0 4px 4px 0; position: relative; }
+.fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ins-table { width: 100%; border-collapse: collapse; }
+.ins-table th { padding: 6px 10px; }
+.ins-table td { padding: 8px 10px; }
+.ins-table tbody tr { cursor: default; }
+.ins-table tbody tr[data-folder] { cursor: pointer; }
+.rate { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+.rate .track { flex: 1; height: 10px; }
+.rate .num { width: 38px; }
+.small-n td { color: var(--faint); }
+.months { position: relative; height: 170px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--border); padding-top: 18px; }
+.month { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.month .fill { width: 100%; border-radius: 4px 4px 0 0; }
+.month:hover .fill { background: var(--accent-hover); }
+.gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--border); pointer-events: none; }
+.gridline span { position: absolute; left: 0; top: -17px; font-size: 11px; color: var(--faint); }
+.month-axis { display: flex; gap: 2px; margin-top: 5px; font-size: 11px; color: var(--faint); }
+.month-axis span { flex: 1; min-width: 0; white-space: nowrap; overflow: visible; }
+
+@media (max-width: 1100px) {
+  .ins-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hide-sm { display: none; }
@@ -343,7 +415,7 @@ details.versions summary:hover { color: var(--text); }
 // =====================================================================
 // Constants
 // =====================================================================
-const APP_VERSION = "2026.12.14-5";
+const APP_VERSION = "2026.12.14-6";
 const APP_DIR = "_pathway";
 const DATA_FILE = "data.json";
 const VERSIONS_DIR = "versions";
@@ -371,10 +443,14 @@ const statusChoices = (current) => STATUSES.filter((s) => s.key !== "saved" || c
 const boardStatuses = () =>
   state.data.applications.some((a) => a.status === "saved") ? ACTIVE_STATUSES : ACTIVE_STATUSES.filter((s) => s !== "saved");
 const RESPONDED_STATUSES = new Set(["screening", "interviewing", "offer", "accepted", "rejected"]);
+const INTERVIEW_STATUSES = new Set(["screening", "interviewing", "offer", "accepted"]);
+const OFFER_STATUSES = new Set(["offer", "accepted"]);
+const STALE_CHOICES = [14, 21, 30, 45, 60];
 
 const WORK_MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
 const JOB_TYPES = { fulltime: "Full-time", parttime: "Part-time", internship: "Internship", contract: "Contract" };
-const SOURCES = ["LinkedIn", "Indeed", "Handshake", "Company website", "Referral", "Recruiter"];
+const SOURCES = ["LinkedIn", "Indeed", "Handshake", "Hiring Café", "Company website", "Referral", "Recruiter"];
+const COMPANY_SITE = "Company website";
 
 const RESUME_TYPES = {
   ".pdf": "application/pdf",
@@ -398,6 +474,8 @@ const state = {
   search: "",
   resumeSearch: "",
   sort: JSON.parse(localStorage.getItem("pathway.sort") || "null") || { key: "appliedDate", dir: "desc" },
+  staleDays: Number(localStorage.getItem("pathway.staleDays")) || 30,
+  resumePath: null,    // the resume file whose detail page is open
   lastBackup: null,    // "YYYY-MM-DD" of the newest daily backup
   syncing: false,
   lastSync: null,
@@ -413,10 +491,20 @@ const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const uuid = () => crypto.randomUUID();
 
-function todayISO() {
-  const d = new Date();
+function isoDay(ms) {
+  const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+const todayISO = () => isoDay(Date.now());
+function daysSince(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((today - new Date(y, m - 1, d)) / 86_400_000);
+}
+const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+const listJoin = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 // "YYYY-MM-DD" -> "Dec 7" (adds the year when it isn't this year)
 function fmtDay(iso) {
   if (!iso) return "";
@@ -887,10 +975,147 @@ function stats() {
   };
 }
 
+// Did this application ever reach one of these statuses?
+const reached = (app, set) => set.has(app.status) || app.history.some((h) => set.has(h.status));
+function outcomes(apps) {
+  const sent = apps.filter((a) => a.status !== "saved");
+  return {
+    sent: sent.length,
+    heard: sent.filter((a) => reached(a, RESPONDED_STATUSES)).length,
+    interviews: sent.filter((a) => reached(a, INTERVIEW_STATUSES)).length,
+    offers: sent.filter((a) => reached(a, OFFER_STATUSES)).length,
+    waiting: sent.filter((a) => a.status === "applied").length,
+  };
+}
+
+// ---------- "No response" suggestions ----------
+// The day an application last changed status (spreadsheet-imported history has no real dates).
+function lastStatusDay(app) {
+  let last = app.appliedDate || "";
+  for (const h of app.history) {
+    if (!h.imported && h.at && isoDay(h.at) > last) last = isoDay(h.at);
+  }
+  return last;
+}
+function staleApplications() {
+  return state.data.applications.filter((a) => {
+    if (a.status !== "applied") return false;
+    const day = lastStatusDay(a);
+    return day && daysSince(day) >= state.staleDays;
+  });
+}
+function markNoResponse(apps) {
+  const at = Date.now();
+  for (const app of apps) {
+    app.status = "ghosted";
+    app.history.push({ status: "ghosted", at, auto: state.staleDays });
+    app.updatedAt = at;
+  }
+  scheduleSave();
+}
+function setStaleDays(days) {
+  state.staleDays = days;
+  localStorage.setItem("pathway.staleDays", String(days));
+  localStorage.removeItem("pathway.staleSnoozed");
+  renderView();
+}
+const staleDaysSelect = (id) =>
+  `<select id="${id}" data-stale-days aria-label="Days without a reply">${STALE_CHOICES.map((d) => `<option value="${d}" ${d === state.staleDays ? "selected" : ""}>${d} days</option>`).join("")}</select>`;
+
+// ---------- Quick add: read what we can from a job link (the link only; the page is never fetched) ----------
+const JOB_BOARDS = [
+  ["linkedin.com", "LinkedIn"], ["indeed.com", "Indeed"], ["joinhandshake.com", "Handshake"], ["hiring.cafe", "Hiring Café"],
+  ["glassdoor.com", "Glassdoor"], ["ziprecruiter.com", "ZipRecruiter"], ["wellfound.com", "Wellfound"], ["builtin.com", "Built In"],
+  ["dice.com", "Dice"], ["simplyhired.com", "SimplyHired"], ["monster.com", "Monster"], ["usajobs.gov", "USAJOBS"],
+];
+// Hiring systems where the company's name is the first part of the path, e.g. jobs.lever.co/acme/…
+const PATH_ATS = ["greenhouse.io", "lever.co", "ashbyhq.com", "workable.com", "smartrecruiters.com", "jobvite.com", "rippling.com"];
+// …or the subdomain, e.g. acme.bamboohr.com
+const SUBDOMAIN_ATS = ["myworkdayjobs.com", "bamboohr.com", "recruitee.com", "breezy.hr", "applytojob.com", "teamtailor.com", "taleo.net", "icims.com"];
+const UPPER_WORDS = new Set(["ai", "api", "aws", "bi", "crm", "erp", "hr", "ii", "iii", "iv", "it", "llc", "ml", "qa", "sql", "ui", "ux", "us", "usa"]);
+const SMALL_WORDS = new Set(["a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "with"]);
+
+function titleCase(slug) {
+  return slug.replace(/[-_+]+/g, " ").replace(/\s+/g, " ").trim().split(" ")
+    .map((w, i) => {
+      const lower = w.toLowerCase();
+      if (UPPER_WORDS.has(lower)) return w.toUpperCase();
+      if (i > 0 && SMALL_WORDS.has(lower)) return lower;
+      return w[0].toUpperCase() + w.slice(1);
+    }).join(" ");
+}
+// Prefer how you've already spelled a company ("generalmills" -> "General Mills").
+function companyName(slug) {
+  const known = state.data.applications.find((a) => a.company && norm(a.company) === norm(slug));
+  return known ? known.company : titleCase(slug);
+}
+// Prefer how you've already spelled a source ("Company website" -> your "Company Site").
+function sourceLabel(label) {
+  const keys = label === COMPANY_SITE ? ["companysite", "companywebsite", "companycareers", "careerssite", "companyjobhub"] : [norm(label)];
+  const used = state.data.applications.map((a) => a.source);
+  for (const key of keys) {
+    const match = used.find((s) => norm(s) === key);
+    if (match) return match;
+  }
+  return label;
+}
+function parseJobLink(raw) {
+  let url;
+  try {
+    url = new URL(/^[a-z][\w+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return null;
+  }
+  if (!/^https?:$/.test(url.protocol) || !/\.[a-z]{2,}$/i.test(url.hostname)) return null;
+  const host = url.hostname.toLowerCase().replace(/^www\d*\./, "");
+  const parts = url.pathname.split("/").filter(Boolean).map((seg) => {
+    try { return decodeURIComponent(seg); } catch { return seg; }
+  });
+  const on = (domain) => host === domain || host.endsWith(`.${domain}`);
+  const label = host.split(".")[0];
+  const slugTitle = (seg) => (seg && /[a-z]{3}/i.test(seg) ? titleCase(seg.replace(/^\d+-/, "").replace(/_[^_]*\d[^_]*$/, "")) : "");
+
+  const board = JOB_BOARDS.find(([domain]) => on(domain));
+  if (board) {
+    const info = { source: sourceLabel(board[1]) };
+    // linkedin.com/jobs/view/software-engineer-at-acme-4012345678
+    const m = board[0] === "linkedin.com" && url.pathname.match(/\/jobs\/view\/([^/]+?)-at-([^/]+?)-\d+\/?$/);
+    if (m) Object.assign(info, { title: titleCase(m[1]), company: companyName(m[2]) });
+    return info;
+  }
+
+  const info = { source: sourceLabel(COMPANY_SITE) };
+  if (on("myworkdaysite.com")) {
+    info.company = parts[1] ? companyName(parts[1]) : "";               // …/recruiting/acme/External/job/…
+  } else if (SUBDOMAIN_ATS.some(on)) {
+    info.company = companyName(label.replace(/^(careers|jobs|uscareers)-/, "")); // careers-acme.icims.com
+  } else if (PATH_ATS.some(on)) {
+    const who = url.searchParams.get("for") || (parts[0] !== "embed" ? parts[0] : "");
+    info.company = who ? companyName(who) : "";
+  } else {
+    // The company's own careers site: careers.generalmills.com -> General Mills
+    const labels = host.split(".");
+    labels.pop();
+    if (labels.length > 1 && ["co", "com", "org", "net", "ac", "gov"].includes(labels.at(-1))) labels.pop();
+    let name = labels.at(-1) || "";
+    if (/^.{3,}(careers|jobs)$/.test(name)) name = name.replace(/(careers|jobs)$/, "");
+    info.company = name ? companyName(name) : "";
+  }
+  // Job titles that appear in the link itself.
+  const jobAt = parts.indexOf("job");
+  if ((on("myworkdayjobs.com") || on("myworkdaysite.com")) && jobAt >= 0) info.title = slugTitle(parts.at(-1));
+  else if (on("smartrecruiters.com")) info.title = slugTitle(parts[1]);
+  else if (on("icims.com") && parts[0] === "jobs") info.title = slugTitle(parts[2]);
+  return info;
+}
+
 function visibleApplications() {
   const q = state.search.trim().toLowerCase();
   let apps = state.data.applications;
-  if (state.layout === "list" && state.filter !== "all") {
+  if (state.filter === "stale") {
+    const ids = new Set(staleApplications().map((a) => a.id));
+    apps = apps.filter((a) => ids.has(a.id));
+  } else if (state.layout === "list" && state.filter !== "all") {
     apps = apps.filter((a) => (state.filter === "active") === isActive(a.status));
   }
   if (q) {
@@ -940,6 +1165,7 @@ const ICONS = {
   applications: '<rect x="2.5" y="7" width="19" height="13.5" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2.5 12.5h19"/>',
   resumes: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M8.5 13h7M8.5 17h7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  insights: '<path d="M3 20.5h18"/><path d="M6.5 16.5v-5M11.5 16.5V5.5M16.5 16.5v-8"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   sync: '<path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
@@ -1021,6 +1247,7 @@ function renderShell() {
         ${logo()}
         <button class="act-btn" data-view="applications" title="Applications">${icon("applications", 22)}</button>
         <button class="act-btn" data-view="resumes" title="Resumes">${icon("resumes", 22)}</button>
+        <button class="act-btn" data-view="insights" title="Insights">${icon("insights", 22)}</button>
         <div class="act-spacer"></div>
         <details class="menu">
           <summary class="act-btn" title="Settings">${icon("settings", 22)}</summary>
@@ -1031,6 +1258,8 @@ function renderShell() {
             <button data-action="export-csv">Export applications (CSV)</button>
             <button data-action="sync">Sync resume folder</button>
             <button data-action="change-folder">Open a different folder…</button>
+            <hr>
+            <label class="menu-field">Suggest "No response" after ${staleDaysSelect("menu-stale-days")}</label>
             <div class="menu-note">Pathway also saves a backup automatically every day in <b>${APP_DIR}\\${BACKUPS_DIR}</b> (last ${KEEP_BACKUPS} days). Your data lives in your folder, not the browser, so clearing cookies won't touch it.</div>
           </div>
         </details>
@@ -1041,7 +1270,12 @@ function renderShell() {
     <div id="drawer-root"></div>`;
 
   document.querySelectorAll(".act-btn[data-view]").forEach((btn) => {
-    btn.onclick = () => { state.view = btn.dataset.view; renderView(); };
+    btn.onclick = () => {
+      state.view = btn.dataset.view;
+      state.resumePath = null;
+      renderView();
+      $("#view").scrollTop = 0;
+    };
   });
   const runAction = (event) => {
     const action = event.target.closest("[data-action]")?.dataset.action;
@@ -1094,15 +1328,40 @@ function renderView() {
   });
   const focused = document.activeElement?.id;
   const caret = document.activeElement?.selectionStart;
-  view.innerHTML = state.view === "applications" ? applicationsHtml() : resumesHtml();
+  const [html, bind] = {
+    applications: [applicationsHtml, bindApplications],
+    resumes: [resumesHtml, bindResumes],
+    insights: [insightsHtml, bindInsights],
+  }[state.view];
+  view.innerHTML = html();
   if (focused && $(`#${focused}`, view)) {
     const el = $(`#${focused}`, view);
     el.focus();
     if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret);
   }
-  state.view === "applications" ? bindApplications(view) : bindResumes(view);
+  bind(view);
+  const menuDays = $("#menu-stale-days");
+  if (menuDays) menuDays.value = String(state.staleDays);
   renderStatusBar();
 }
+
+// "No response after N days" can be changed from the banner or the settings menu.
+document.addEventListener("change", (event) => {
+  if (state.data && event.target.matches?.("[data-stale-days]")) setStaleDays(Number(event.target.value));
+});
+
+// Hover tooltips for chart marks: anything with data-tip.
+const tooltip = Object.assign(document.createElement("div"), { className: "tip", hidden: true });
+document.body.append(tooltip);
+document.addEventListener("mousemove", (event) => {
+  const el = event.target.closest?.("[data-tip]");
+  if (!el) { tooltip.hidden = true; return; }
+  tooltip.textContent = el.dataset.tip;
+  tooltip.hidden = false;
+  const x = Math.min(event.clientX + 14, window.innerWidth - tooltip.offsetWidth - 8);
+  tooltip.style.left = `${x}px`;
+  tooltip.style.top = `${event.clientY - tooltip.offsetHeight - 10}px`;
+});
 
 // ---------- Applications view ----------
 function statusSelect(app) {
@@ -1148,11 +1407,26 @@ function applicationsHtml() {
       <div class="stat"><div class="stat-label">Follow-ups due</div><div class="stat-value ${s.followUps ? "warn" : ""}">${s.followUps}</div></div>
     </div>`;
 
+  const stale = staleApplications();
+  const banner = stale.length && localStorage.getItem("pathway.staleSnoozed") !== todayISO() && state.filter !== "stale" ? `
+    <div class="banner" role="status">
+      ${icon("alert", 18)}
+      <div class="banner-text"><b>${plural(stale.length, "application")}</b> ${stale.length === 1 ? "has" : "have"} been at Applied for ${staleDaysSelect("banner-stale-days")} or more with no reply.</div>
+      <button class="btn" data-action="stale-review">Review</button>
+      <button class="btn btn-primary" data-action="stale-mark">Mark ${stale.length === 1 ? "it" : "all"} as No response</button>
+      <button class="btn btn-ghost" data-action="stale-snooze">Not now</button>
+    </div>` : "";
+
+  const filterControl = state.filter === "stale"
+    ? `<span class="chip">No reply in ${state.staleDays}+ days · ${stale.length}<button data-filter="active" aria-label="Clear filter" title="Clear filter">×</button></span>
+       ${stale.length ? `<button class="btn" data-action="stale-mark">Mark ${stale.length === 1 ? "it" : "all"} as No response</button>` : ""}`
+    : state.layout === "list" ? `<div class="segmented" role="group" aria-label="Filter">
+        ${["active", "closed", "all"].map((f) => `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f[0].toUpperCase() + f.slice(1)}<span class="count">${counts[f]}</span></button>`).join("")}
+      </div>` : "";
+
   const toolbar = `
     <div class="toolbar">
-      ${state.layout === "list" ? `<div class="segmented" role="group" aria-label="Filter">
-        ${["active", "closed", "all"].map((f) => `<button data-filter="${f}" aria-pressed="${state.filter === f}">${f[0].toUpperCase() + f.slice(1)}<span class="count">${counts[f]}</span></button>`).join("")}
-      </div>` : ""}
+      ${filterControl}
       <input id="search" class="search" type="search" placeholder="Search  /" value="${esc(state.search)}" autocomplete="off">
       <div class="spacer"></div>
       <div class="segmented" role="group" aria-label="Layout">
@@ -1162,7 +1436,7 @@ function applicationsHtml() {
     </div>`;
 
   const apps = visibleApplications();
-  return head + statsHtml + toolbar + (state.layout === "board" ? boardHtml(apps) : tableHtml(apps));
+  return head + banner + statsHtml + toolbar + (state.layout === "board" ? boardHtml(apps) : tableHtml(apps));
 }
 
 function tableHtml(apps) {
@@ -1188,7 +1462,7 @@ function tableHtml(apps) {
           <td>${esc(a.title)}</td>
           <td>${statusSelect(a)}</td>
           <td class="muted nowrap hide-sm">${fmtDay(a.appliedDate)}</td>
-          <td class="muted hide-sm"><div class="truncate" title="${esc(resume?.path || "")}">${resume ? esc(resumeLabel(resume)) : ""}</div></td>
+          <td class="hide-sm">${resume ? `<button class="link-btn resume-link" data-resume="${resume.id}" title="Open the copy you sent: ${esc(resume.path)}">${esc(resumeLabel(resume))}</button>` : ""}</td>
           <td class="nowrap hide-sm">${followUpText(a)}</td>
           <td class="faint nowrap right hide-sm">${ago(a.updatedAt)}</td>
         </tr>`;
@@ -1221,10 +1495,35 @@ function bindApplications(view) {
     if (target.closest("select")) return;
     const action = target.closest("[data-action]")?.dataset.action;
     if (action === "new") return openDrawer();
+    if (action === "stale-review") {
+      state.filter = "stale";
+      state.layout = "list";
+      return renderView();
+    }
+    if (action === "stale-snooze") {
+      localStorage.setItem("pathway.staleSnoozed", todayISO());
+      return renderView();
+    }
+    if (action === "stale-mark") {
+      const stale = staleApplications();
+      const message = `Move ${plural(stale.length, "application")} from Applied to No response?\n\nEach one gets a history entry, and you can change any of them back from its status.`;
+      if (!stale.length || !confirm(message)) return;
+      markNoResponse(stale);
+      state.filter = "active";
+      renderView();
+      return toast(`Moved ${plural(stale.length, "application")} to No response`);
+    }
+    const resumeId = target.closest("[data-resume]")?.dataset.resume;
+    if (resumeId) return openResume(resumeId);
     const filter = target.closest("[data-filter]")?.dataset.filter;
     if (filter) { state.filter = filter; return renderView(); }
     const layout = target.closest("[data-layout]")?.dataset.layout;
-    if (layout) { state.layout = layout; localStorage.setItem("pathway.layout", layout); return renderView(); }
+    if (layout) {
+      state.layout = layout;
+      if (state.filter === "stale") state.filter = "active";
+      localStorage.setItem("pathway.layout", layout);
+      return renderView();
+    }
     const sortKey = target.closest("[data-sort]")?.dataset.sort;
     if (sortKey) {
       const same = state.sort.key === sortKey;
@@ -1284,8 +1583,75 @@ function resumeGroups(docs) {
     .sort((a, b) => (a.folder === "") - (b.folder === "") || natural(b.folder, a.folder));
 }
 
+function statTile(label, value, sub = "") {
+  return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ""}</div>`;
+}
+const rateTile = (label, n, sent) => statTile(label, sent ? `${pct(n, sent)}%` : "—", sent ? `${n} of ${sent}` : "");
+
+function resumeDetailHtml(doc) {
+  const { latest } = doc;
+  const byId = new Map(doc.versions.map((v) => [v.id, v]));
+  const apps = state.data.applications
+    .filter((a) => byId.has(a.resumeId))
+    .sort((a, b) => (b.appliedDate || "").localeCompare(a.appliedDate || ""));
+  const o = outcomes(apps);
+  const all = outcomes(state.data.applications);
+  const sub = doc.path.split("/").slice(0, -1).join(" / ");
+  const copyLabel = (v) =>
+    v.id === latest.id ? (latest.inFolder ? "Current file" : "Last saved copy") : `Earlier copy · ${fmtStamp(v.modifiedAt)}`;
+
+  const head = `
+    <button class="back" data-action="back">← All resumes</button>
+    <div class="page-head">
+      <div class="detail-head">
+        ${fileIcon(latest)}
+        <div>
+          <h1>${esc(latest.name)}</h1>
+          <div class="subtitle">${sub ? `${esc(sub)} · ` : ""}${doc.versions.length === 1 ? "1 copy" : `${doc.versions.length} copies`} saved${latest.inFolder ? "" : ` · <span class="tag">Not in folder</span>`}</div>
+        </div>
+      </div>
+      <button class="btn" data-resume="${latest.id}">Open ${latest.inFolder ? "current file" : "last copy"}</button>
+    </div>`;
+
+  const statsHtml = `
+    <div class="stats">
+      ${statTile("Sent with this resume", o.sent, o.waiting ? `${o.waiting} still waiting` : "")}
+      ${rateTile("Heard back", o.heard, o.sent)}
+      ${rateTile("Got an interview", o.interviews, o.sent)}
+      ${statTile("Offers", o.offers)}
+    </div>
+    <p class="note">${all.sent ? `Across all your applications: ${pct(all.heard, all.sent)}% heard back and ${pct(all.interviews, all.sent)}% got an interview.` : ""}
+      ${o.sent && o.sent < 5 ? ` Only ${plural(o.sent, "application")} used this resume so far, so its numbers will move a lot.` : ""}</p>`;
+
+  const table = apps.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Company</th><th>Role</th><th>Status</th><th class="hide-sm">Applied</th><th class="hide-sm">Copy sent</th><th></th></tr></thead>
+      <tbody>${apps.map((a) => `<tr data-open="${a.id}">
+        <td>${companyCell(a)}</td>
+        <td>${esc(a.title)}</td>
+        <td><span class="pill" data-status="${a.status}">${STATUS_LABEL[a.status]}</span></td>
+        <td class="muted nowrap hide-sm">${fmtDay(a.appliedDate)}</td>
+        <td class="muted nowrap hide-sm">${copyLabel(byId.get(a.resumeId))}</td>
+        <td class="right"><button class="link-btn" data-resume="${a.resumeId}" title="Open the exact copy you sent">Open copy sent</button></td>
+      </tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty"><h3>Not sent with any application yet</h3>Pick it under "Resume sent" when you log an application.</div>`;
+
+  const copies = doc.versions.length > 1 ? `
+    <h2 class="section-h" style="margin-top:28px">Saved copies</h2>
+    <div class="doc-list">${doc.versions.map((v) => `<div class="doc"><div class="doc-body">
+        <div class="doc-name">${copyLabel(v)}${usedTag(v.used)}</div>
+        <div class="doc-meta">Last edited ${fmtStamp(v.modifiedAt)} · ${fmtSize(v.size)}</div>
+      </div><button class="link-btn" data-resume="${v.id}">Open</button></div>`).join("")}</div>` : "";
+
+  return head + statsHtml + `<h2 class="section-h">Applications</h2>` + table + copies;
+}
+
 function resumesHtml() {
   const docs = resumeDocuments();
+  if (state.resumePath) {
+    const doc = docs.find((d) => d.path === state.resumePath);
+    if (doc) return resumeDetailHtml(doc);
+    state.resumePath = null;
+  }
   const inFolder = docs.filter((d) => d.latest.inFolder).length;
   const q = state.resumeSearch.trim().toLowerCase();
   const shown = q ? docs.filter((d) => d.path.toLowerCase().includes(q)) : docs;
@@ -1312,7 +1678,7 @@ function resumesHtml() {
     return `<div class="doc">
       ${fileIcon(latest)}
       <div class="doc-body">
-        <div class="doc-name">${esc(latest.name)}${latest.inFolder ? "" : `<span class="tag">Not in folder</span>`}${usedTag(latest.used)}</div>
+        <div class="doc-name"><button class="doc-open" data-doc="${esc(path)}" title="See the applications you sent this resume with">${esc(latest.name)}</button>${latest.inFolder ? "" : `<span class="tag">Not in folder</span>`}${usedTag(latest.used)}</div>
         <div class="doc-meta">${sub ? `${esc(sub)} · ` : ""}${fmtStamp(latest.modifiedAt)} · ${fmtSize(latest.size)}</div>
         ${older.length ? `<details class="versions"><summary>${older.length === 1 ? "1 earlier copy" : `${older.length} earlier copies`} from before you edited it</summary>
           ${older.map((v) => `<div class="version"><span>${fmtStamp(v.modifiedAt)} · ${fmtSize(v.size)}${v.used ? ` · used in ${plural(v.used, "application")}` : ""}</span>
@@ -1338,13 +1704,157 @@ function resumesHtml() {
 
 function bindResumes(view) {
   view.onclick = (event) => {
-    if (event.target.closest("[data-action='sync']")) return syncResumes();
-    const id = event.target.closest("[data-resume]")?.dataset.resume;
-    if (id) openResume(id);
+    const target = event.target;
+    if (target.closest("[data-action='sync']")) return syncResumes();
+    const id = target.closest("[data-resume]")?.dataset.resume;
+    if (id) return openResume(id);
+    const doc = target.closest("[data-doc]")?.dataset.doc;
+    const back = target.closest("[data-action='back']");
+    if (doc != null || back) {
+      state.resumePath = back ? null : doc;
+      renderView();
+      view.scrollTop = 0;
+      return;
+    }
+    const appId = target.closest("[data-open]")?.dataset.open;
+    if (appId) openDrawer(state.data.applications.find((a) => a.id === appId));
   };
   view.onchange = null;
   const search = $("#resume-search", view);
   if (search) search.oninput = () => { state.resumeSearch = search.value; renderView(); };
+}
+
+// ---------- Insights view ----------
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// Group sent applications and count outcomes per group: [{ key, label, o }]
+function breakdown(apps, keyOf) {
+  const groups = new Map();
+  for (const app of apps) {
+    const [key, label] = keyOf(app);
+    if (!groups.has(key)) groups.set(key, { key, label, apps: [] });
+    groups.get(key).apps.push(app);
+  }
+  return [...groups.values()].map((g) => ({ ...g, o: outcomes(g.apps) }));
+}
+
+function rateBar(n, sent, what) {
+  const p = pct(n, sent);
+  const tip = `${n} of ${sent} ${what} (${p}%)`;
+  return `<div class="rate" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+    <div class="track"><div class="fill" style="width:${p}%"></div></div><span class="num">${p}%</span></div>`;
+}
+
+function rateTable(rows, firstHeader, { rowAttrs = () => "" } = {}) {
+  return `<table class="ins-table">
+    <thead><tr><th>${firstHeader}</th><th class="right">Sent</th><th>Heard back</th><th>Got an interview</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr class="${r.o.sent < 5 ? "small-n" : ""}" ${rowAttrs(r)}>
+      <td>${esc(r.label)}</td>
+      <td class="num">${r.o.sent}</td>
+      <td>${rateBar(r.o.heard, r.o.sent, "heard back")}</td>
+      <td>${rateBar(r.o.interviews, r.o.sent, "got an interview")}</td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+function monthsChart(sent) {
+  const dated = sent.filter((a) => /^\d{4}-\d{2}/.test(a.appliedDate || ""));
+  if (!dated.length) return `<p class="muted">No dates to chart yet.</p>`;
+  const first = dated.map((a) => a.appliedDate.slice(0, 7)).sort()[0];
+  const last = todayISO().slice(0, 7) > first ? todayISO().slice(0, 7) : first;
+  const months = [];
+  for (let [y, m] = first.split("-").map(Number); `${y}-${String(m).padStart(2, "0")}` <= last; m === 12 ? (y++, m = 1) : m++) {
+    months.push({ key: `${y}-${String(m).padStart(2, "0")}`, y, m });
+  }
+  for (const month of months) {
+    const apps = dated.filter((a) => a.appliedDate.startsWith(month.key));
+    month.n = apps.length;
+    month.heard = apps.filter((a) => reached(a, RESPONDED_STATUSES)).length;
+  }
+  const max = Math.max(...months.map((x) => x.n));
+  const top = max <= 5 ? Math.max(max, 1) : Math.ceil(max / 5) * 5; // a round number for the gridline
+  const every = months.length > 18 ? 3 : months.length > 9 ? 2 : 1;
+  return `<div class="months" role="img" aria-label="Applications sent per month">
+      <div class="gridline" style="top:18px"><span>${top}</span></div>
+      ${months.map((x) => {
+        const tip = `${MONTHS[x.m - 1]} ${x.y}: ${plural(x.n, "application")}${x.n ? ` · ${x.heard} heard back` : ""}`;
+        return `<div class="month" data-tip="${esc(tip)}" aria-label="${esc(tip)}"><div class="fill" style="height:${(x.n / top) * 100}%"></div></div>`;
+      }).join("")}
+    </div>
+    <div class="month-axis" aria-hidden="true">${months.map((x, i) => {
+      const show = i === 0 || ((x.m - 1) % every === 0 && i >= every); // keep the first label from crowding the next
+      return `<span>${show ? `${MONTHS[x.m - 1]}${x.m === 1 || i === 0 ? ` ’${String(x.y).slice(2)}` : ""}` : ""}</span>`;
+    }).join("")}</div>`;
+}
+
+function insightsHtml() {
+  const sent = state.data.applications.filter((a) => a.status !== "saved");
+  const head = `<div class="page-head"><div><h1>Insights</h1>
+    <div class="subtitle">${sent.length ? `From ${plural(sent.length, "application")} sent${sent.some((a) => a.appliedDate) ? ` since ${fmtDay(sent.map((a) => a.appliedDate).filter(Boolean).sort()[0])}` : ""}` : "What's working in your search."}</div></div></div>`;
+  if (!sent.length) {
+    return head + `<div class="empty"><h3>Nothing to show yet</h3>Insights appear once you've logged a few applications.</div>`;
+  }
+  const o = outcomes(sent);
+
+  const funnel = [
+    ["Sent", o.sent], ["Heard back", o.heard], ["Got an interview", o.interviews], ["Offer", o.offers],
+  ].map(([label, n]) => {
+    const tip = `${label}: ${n} of ${o.sent} (${pct(n, o.sent)}%)`;
+    return `<div class="funnel-row" data-tip="${esc(tip)}">
+      <span class="muted">${label}</span>
+      <div class="track"><div class="fill" style="width:${pct(n, o.sent)}%"></div></div>
+      <span class="num">${n} · ${pct(n, o.sent)}%</span></div>`;
+  }).join("");
+
+  // Which resume version is working: grouped by version folder (v4.8, v4.7, …)
+  const byResume = breakdown(sent, (a) => {
+    const r = resumeById(a.resumeId);
+    if (!r) return ["~none", "No resume recorded"];
+    const folder = folderOf(r.path);
+    return [folder || "~other", folder || "Other files"];
+  }).sort((a, b) => (a.key.startsWith("~") - b.key.startsWith("~")) || natural(b.key, a.key));
+
+  const notRecorded = (key) => key === "~none";
+  const bySource = breakdown(sent, (a) => (a.source ? [norm(a.source), a.source] : ["~none", "Not recorded"]))
+    .sort((a, b) => notRecorded(a.key) - notRecorded(b.key) || b.o.sent - a.o.sent);
+  const byType = breakdown(sent, (a) => (JOB_TYPES[a.jobType] ? [a.jobType, JOB_TYPES[a.jobType]] : ["~none", "Not recorded"]))
+    .sort((a, b) => notRecorded(a.key) - notRecorded(b.key) || b.o.sent - a.o.sent);
+
+  return head + `
+    <div class="stats">
+      ${statTile("Applications sent", o.sent, o.waiting ? `${o.waiting} still waiting at Applied` : "")}
+      ${rateTile("Heard back", o.heard, o.sent)}
+      ${rateTile("Got an interview", o.interviews, o.sent)}
+      ${statTile("Offers", o.offers)}
+    </div>
+    <div class="ins-grid">
+      <section class="panel"><h2>Where applications end up</h2>
+        <div class="panel-sub">Share of everything you sent that reached each step. Rejections count as hearing back.</div>
+        ${funnel}</section>
+      <section class="panel"><h2>Applications per month</h2>
+        <div class="panel-sub">By the date you applied. Hover a bar for details.</div>
+        ${monthsChart(sent)}</section>
+    </div>
+    <section class="panel"><h2>Which resume is working</h2>
+      <div class="panel-sub">Grouped by resume version folder. Click a row to see its files. Faded rows have fewer than 5 applications, so read them loosely.</div>
+      ${rateTable(byResume, "Resume version", { rowAttrs: (r) => (r.key.startsWith("~") ? "" : `data-folder="${esc(r.key)}" title="See the files in ${esc(r.label)}"`) })}
+    </section>
+    <div class="ins-grid">
+      <section class="panel"><h2>By where you found it</h2><div class="panel-sub">Which sources lead to replies.</div>${rateTable(bySource, "Source")}</section>
+      <section class="panel"><h2>By job type</h2><div class="panel-sub">Full-time, internship and so on.</div>${rateTable(byType, "Job type")}</section>
+    </div>`;
+}
+
+function bindInsights(view) {
+  view.onchange = null;
+  view.onclick = (event) => {
+    const folder = event.target.closest("[data-folder]")?.dataset.folder;
+    if (folder == null) return;
+    state.view = "resumes";
+    state.resumePath = null;
+    state.resumeSearch = `${folder}/`;
+    renderView();
+    view.scrollTop = 0;
+  };
 }
 
 // =====================================================================
@@ -1377,6 +1887,10 @@ function openDrawer(existing) {
           <button type="button" class="btn btn-ghost" data-close aria-label="Close">Esc</button>
         </div>
         <div class="drawer-body">
+          ${isNew ? `<div class="quick-link">
+            <input id="f-url" name="url" type="text" inputmode="url" placeholder="Paste the job link (optional)" autocomplete="off" aria-describedby="link-hint">
+            <div class="hint" id="link-hint">${LINK_HINT}</div>
+          </div>` : ""}
           <input class="title-input" name="title" placeholder="Job title" value="${esc(app.title)}" autocomplete="off">
           <input class="company-input" name="company" placeholder="Company" value="${esc(app.company)}" autocomplete="off">
 
@@ -1390,14 +1904,14 @@ function openDrawer(existing) {
             <label for="f-resume">Resume sent</label>
             <div class="inline">
               <select id="f-resume" name="resumeId">${resumeOptions(app.resumeId)}</select>
-              <button type="button" class="link-btn" id="open-resume" ${app.resumeId ? "" : "hidden"}>Open</button>
+              <button type="button" class="link-btn" id="open-resume" title="Opens the exact copy you sent, even if you've edited the file since" ${app.resumeId ? "" : "hidden"}>Open</button>
             </div>
 
-            <label for="f-url">Posting URL</label>
+            ${isNew ? "" : `<label for="f-url">Posting URL</label>
             <div class="inline">
               <input id="f-url" name="url" type="url" placeholder="https://…" value="${esc(app.url)}">
               <a id="open-url" target="_blank" rel="noopener noreferrer" ${safeUrl(app.url) ? `href="${esc(safeUrl(app.url))}"` : "hidden"}>Open</a>
-            </div>
+            </div>`}
 
             <label for="f-location">Location</label>
             <input id="f-location" name="location" placeholder="City, State" value="${esc(app.location)}">
@@ -1429,7 +1943,7 @@ function openDrawer(existing) {
             <label for="f-follow">Follow up on</label>
             <input id="f-follow" name="followUpDate" type="date" value="${esc(app.followUpDate)}">
           </div>
-          <datalist id="sources">${SOURCES.map((s) => `<option value="${s}">`).join("")}</datalist>
+          <datalist id="sources">${sourceChoices().map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
 
           <div class="section">
             <div class="section-title">Notes</div>
@@ -1442,7 +1956,7 @@ function openDrawer(existing) {
 
           ${history.length ? `<div class="section">
             <div class="section-title">History</div>
-            <ul class="timeline">${history.map((h) => `<li><span class="pill" data-status="${h.status}">${STATUS_LABEL[h.status] || esc(h.status)}</span>${h.imported ? "from your spreadsheet" : fmtStamp(h.at)}</li>`).join("")}</ul>
+            <ul class="timeline">${history.map((h) => `<li><span class="pill" data-status="${h.status}">${STATUS_LABEL[h.status] || esc(h.status)}</span>${h.imported ? "from your spreadsheet" : fmtStamp(h.at)}${h.auto ? ` · no reply after ${h.auto} days` : ""}</li>`).join("")}</ul>
           </div>` : ""}
         </div>
         <div class="drawer-foot">
@@ -1464,17 +1978,24 @@ function openDrawer(existing) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); saveDrawer(form); }
   };
   $("#drawer-root").querySelectorAll("[data-close]").forEach((el) => (el.onclick = closeDrawer));
-  form.oninput = () => ($("#form-error").textContent = "");
+  form.oninput = (event) => {
+    $("#form-error").textContent = "";
+    if (event.target.name !== "url") delete event.target.dataset.auto; // you typed it: don't overwrite it from a link
+  };
   $("#f-status").onchange = () => {
     if ($("#f-status").value !== "saved" && !$("#f-applied").value) $("#f-applied").value = todayISO();
   };
   $("#f-resume").onchange = () => ($("#open-resume").hidden = !$("#f-resume").value);
   $("#open-resume").onclick = () => openResume($("#f-resume").value);
   $("#f-url").oninput = () => {
-    const url = safeUrl($("#f-url").value.trim());
+    const raw = $("#f-url").value.trim();
     const link = $("#open-url");
-    link.hidden = !url;
-    if (url) link.href = url;
+    if (link) {
+      const url = safeUrl(raw);
+      link.hidden = !url;
+      if (url) link.href = url;
+    }
+    if (isNew) fillFromLink(form, raw);
   };
   const del = $("#delete");
   if (del) del.onclick = () => {
@@ -1486,7 +2007,36 @@ function openDrawer(existing) {
     renderView();
     toast("Application deleted");
   };
-  (isNew ? $(".title-input") : $(".drawer-head .btn")).focus();
+  (isNew ? $("#f-url") : $(".drawer-head .btn")).focus();
+}
+
+const LINK_HINT = "Fills in what it can from the link itself, like the company and where you found it. The page isn't opened.";
+function sourceChoices() {
+  const seen = new Map();
+  for (const s of [...state.data.applications.map((a) => a.source), ...SOURCES]) {
+    if (s && !seen.has(norm(s))) seen.set(norm(s), s);
+  }
+  return [...seen.values()];
+}
+// Fill empty fields (or ones a previous link filled) from a pasted job link.
+function fillFromLink(form, raw) {
+  const hint = $("#link-hint");
+  const info = raw ? parseJobLink(raw) : null;
+  const filled = [];
+  for (const [name, label] of [["title", "job title"], ["company", "company"], ["source", "where you found it"]]) {
+    const el = form.elements[name];
+    if (el.dataset.auto && !info?.[name]) { el.value = ""; delete el.dataset.auto; }
+    if (info?.[name] && (!el.value.trim() || el.dataset.auto)) {
+      el.value = info[name];
+      el.dataset.auto = "1";
+      filled.push(label);
+    }
+  }
+  hint.className = filled.length ? "hint ok" : "hint";
+  hint.textContent = !raw ? LINK_HINT
+    : !info ? "That doesn't look like a link yet."
+    : filled.length ? `Filled in the ${listJoin(filled)} from the link. Check them, then add the rest.`
+    : "Nothing more to fill in from this link. Add the details below.";
 }
 
 function saveDrawer(form) {
@@ -1497,6 +2047,7 @@ function saveDrawer(form) {
     (values.title ? $(".company-input") : $(".title-input")).focus();
     return;
   }
+  if (values.url && !/^[a-z][\w+.-]*:/i.test(values.url)) values.url = `https://${values.url}`;
   if (values.url && !safeUrl(values.url)) {
     error.textContent = "The posting URL should start with https://";
     return $("#f-url").focus();
