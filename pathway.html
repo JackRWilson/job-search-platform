@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Job Tracker</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 12h12v11a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 12V10a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<title>Pathway</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%2732%27%20y2%3D%2732%27%20gradientUnits%3D%27userSpaceOnUse%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%236366f1%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2314b8a6%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cg%20transform%3D%27translate%2816%2016%29%20scale%28.68%29%20translate%28-16%20-16.3%29%27%3E%3Cpath%20d%3D%27M9%207.6V12.5a3.5%203.5%200%200%200%203.5%203.5h7a3.5%203.5%200%200%201%203.5%203.5V23.2%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%279%27%20cy%3D%275%27%20r%3D%272.4%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%2723%27%20cy%3D%2727%27%20r%3D%275%27%20fill%3D%27%23fff%27%20opacity%3D%27.3%27%2F%3E%3Ccircle%20cx%3D%2723%27%20cy%3D%2727%27%20r%3D%273.1%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 :root {
   --bg: #fbfbfa;
@@ -20,6 +20,8 @@
   --danger: #c2410c;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
   --radius: 10px;
+  --activity: #f1f1ef;
+  --statusbar: #4f46e5;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -35,6 +37,8 @@
     --accent-hover: #a29dff;
     --danger: #fb923c;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --activity: #121211;
+    --statusbar: #3730a3;
     color-scheme: dark;
   }
 }
@@ -51,32 +55,53 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 [hidden] { display: none !important; }
 
-/* ---------- top bar ---------- */
-.topbar {
-  position: sticky; top: 0; z-index: 10;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
+/* ---------- shell: activity bar | main, status bar across the bottom ---------- */
+html, body { height: 100%; }
+body { overflow: hidden; }
+.shell { display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 26px; height: 100vh; }
+.activity {
+  background: var(--activity); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; padding: 12px 0 6px;
 }
-.topbar-inner {
-  max-width: 1120px; margin: 0 auto; padding: 0 28px;
-  height: 56px; display: flex; align-items: center; gap: 28px;
+.activity .brand-mark { width: 28px; height: 28px; margin-bottom: 14px; }
+.act-btn {
+  position: relative; width: 52px; height: 46px; display: grid; place-items: center;
+  border: 0; background: none; color: var(--faint); cursor: pointer; list-style: none;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
-.brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
-.tabs { display: flex; gap: 4px; }
-.tab {
-  border: 0; background: none; padding: 6px 12px; border-radius: 8px;
-  color: var(--muted); cursor: pointer;
+.act-btn::-webkit-details-marker { display: none; }
+.act-btn:hover { color: var(--text); }
+.act-btn[aria-current="page"] { color: var(--text); }
+.act-btn[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent);
 }
-.tab:hover { color: var(--text); }
-.tab[aria-current="page"] { background: var(--hover); color: var(--text); font-weight: 500; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.save-state { font-size: 12px; color: var(--faint); }
-.save-state.error { color: var(--danger); }
+.act-spacer { flex: 1; }
+main { overflow-y: auto; padding: 30px 40px 48px; }
+.statusbar {
+  grid-column: 1 / -1; display: flex; align-items: stretch; padding: 0 4px;
+  background: var(--statusbar); color: #fff; font-size: 12px; user-select: none;
+}
+.sb-item {
+  display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; white-space: nowrap;
+  border: 0; background: none; color: inherit; font: inherit;
+}
+button.sb-item { cursor: pointer; }
+button.sb-item:hover { background: rgba(255,255,255,.14); }
+.sb-item.error { background: #c2410c; }
+.sb-item.dim { opacity: .75; }
+.sb-right { margin-left: auto; display: flex; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.brand-mark { width: 24px; height: 24px; display: inline-block; flex: none; }
+.brand-mark svg { width: 100%; height: 100%; display: block; }
+.logo-draw .route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s .15s cubic-bezier(.65,0,.35,1) forwards; }
+.logo-draw .goal { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: pop .45s .95s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-draw .route, .logo-draw .goal { animation: none; stroke-dashoffset: 0; transform: none; }
+}
 
 /* ---------- layout ---------- */
-main { max-width: 1120px; margin: 0 auto; padding: 40px 28px 80px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; margin: 0; font-weight: 650; }
 .subtitle { color: var(--muted); margin-top: 6px; }
@@ -187,7 +212,7 @@ tbody tr:hover { background: var(--hover); }
 .due { color: var(--danger); font-weight: 500; }
 
 /* ---------- board ---------- */
-.board { display: grid; grid-template-columns: repeat(5, minmax(190px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.board { display: grid; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
 .column { background: var(--hover); border-radius: var(--radius); padding: 10px; min-height: 320px; transition: box-shadow .12s; }
 .column.drop { box-shadow: inset 0 0 0 2px var(--accent); }
 .column-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; }
@@ -202,6 +227,9 @@ tbody tr:hover { background: var(--hover); }
 .card-meta { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- resumes ---------- */
+.group { margin-bottom: 26px; }
+.group-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.group-head h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .doc-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .doc { display: flex; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); align-items: flex-start; }
 .doc:last-child { border-bottom: 0; }
@@ -233,7 +261,7 @@ details.versions summary:hover { color: var(--text); }
 .empty .btn { margin-top: 16px; }
 .screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .welcome { max-width: 440px; text-align: center; }
-.welcome .brand-mark { width: 48px; height: 48px; border-radius: 13px; margin: 0 auto 20px; }
+.welcome .brand-mark { width: 64px; height: 64px; margin: 0 auto 22px; filter: drop-shadow(0 8px 20px rgba(79,70,229,.28)); }
 .welcome h1 { font-size: 30px; }
 .welcome p { color: var(--muted); margin: 10px 0 0; }
 .welcome .btn { margin-top: 28px; }
@@ -241,9 +269,9 @@ details.versions summary:hover { color: var(--text); }
 .welcome .alt { margin-top: 10px; }
 
 /* ---------- drawer ---------- */
-.scrim { position: fixed; inset: 0; background: rgba(15,15,15,.25); z-index: 20; animation: fade .15s; }
+.scrim { position: fixed; inset: 0 0 26px 0; background: rgba(15,15,15,.25); z-index: 20; animation: fade .15s; }
 .drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: min(560px, 100vw);
+  position: fixed; top: 0; right: 0; bottom: 26px; z-index: 21; width: min(580px, 100vw);
   background: var(--surface); box-shadow: var(--shadow); border-left: 1px solid var(--border);
   display: flex; flex-direction: column; animation: slide .18s ease-out;
 }
@@ -283,12 +311,14 @@ details.versions summary:hover { color: var(--text); }
 .menu summary { list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu-items {
-  position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; z-index: 30;
+  position: fixed; left: 58px; bottom: 34px; width: 300px; z-index: 30;
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 5px;
 }
 .menu-items button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; }
 .menu-items button:hover { background: var(--hover); }
-.toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 40; display: grid; gap: 8px; }
+.menu-items hr { border: 0; border-top: 1px solid var(--border); margin: 5px 4px; }
+.menu-note { font-size: 12px; color: var(--muted); padding: 6px 10px 4px; line-height: 1.4; }
+.toasts { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 40; display: grid; gap: 8px; }
 .toast {
   background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 9px; box-shadow: var(--shadow);
   animation: fade .15s; font-size: 13.5px;
@@ -299,8 +329,7 @@ details.versions summary:hover { color: var(--text); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hide-sm { display: none; }
   .search { width: 100%; }
-  main { padding: 28px 16px 60px; }
-  .topbar-inner { padding: 0 16px; gap: 14px; }
+  main { padding: 24px 16px 48px; }
 }
 </style>
 </head>
@@ -314,7 +343,8 @@ details.versions summary:hover { color: var(--text); }
 // =====================================================================
 // Constants
 // =====================================================================
-const APP_DIR = "_job-tracker";
+const APP_VERSION = "2026.12.14-5";
+const APP_DIR = "_pathway";
 const DATA_FILE = "data.json";
 const VERSIONS_DIR = "versions";
 const BACKUPS_DIR = "backups";
@@ -336,9 +366,14 @@ const STATUS_ORDER = Object.fromEntries(STATUSES.map((s, i) => [s.key, i]));
 const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.key, s.label]));
 const ACTIVE_STATUSES = ["saved", "applied", "screening", "interviewing", "offer"];
 const isActive = (status) => ACTIVE_STATUSES.includes(status);
+// "Saved" (not applied yet) stays supported, but is only offered if something already uses it.
+const statusChoices = (current) => STATUSES.filter((s) => s.key !== "saved" || current === "saved");
+const boardStatuses = () =>
+  state.data.applications.some((a) => a.status === "saved") ? ACTIVE_STATUSES : ACTIVE_STATUSES.filter((s) => s !== "saved");
 const RESPONDED_STATUSES = new Set(["screening", "interviewing", "offer", "accepted", "rejected"]);
 
 const WORK_MODES = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+const JOB_TYPES = { fulltime: "Full-time", parttime: "Part-time", internship: "Internship", contract: "Contract" };
 const SOURCES = ["LinkedIn", "Indeed", "Handshake", "Company website", "Referral", "Recruiter"];
 
 const RESUME_TYPES = {
@@ -358,11 +393,12 @@ const state = {
   root: null,          // FileSystemDirectoryHandle of the resume folder
   data: null,          // { version, applications: [], resumes: [] }
   view: "applications",
-  layout: localStorage.getItem("jt.layout") || "list",
+  layout: localStorage.getItem("pathway.layout") || "list",
   filter: "active",
   search: "",
   resumeSearch: "",
-  sort: { key: "updatedAt", dir: "desc" },
+  sort: JSON.parse(localStorage.getItem("pathway.sort") || "null") || { key: "appliedDate", dir: "desc" },
+  lastBackup: null,    // "YYYY-MM-DD" of the newest daily backup
   syncing: false,
   lastSync: null,
   saveState: "saved",
@@ -430,7 +466,7 @@ function toast(message, kind = "info") {
   el.className = `toast ${kind === "error" ? "error" : ""}`;
   el.textContent = message;
   $("#toasts").append(el);
-  setTimeout(() => el.remove(), kind === "error" ? 6000 : 2800);
+  setTimeout(() => el.remove(), kind === "error" ? 12000 : 2800);
 }
 
 // =====================================================================
@@ -438,7 +474,7 @@ function toast(message, kind = "info") {
 // =====================================================================
 function idb() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("job-tracker", 1);
+    const req = indexedDB.open("pathway", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("kv");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -525,6 +561,7 @@ function saveNow() {
 async function writeDailyBackup(json) {
   const dir = await subDir(BACKUPS_DIR);
   await writeFile(dir, `data-${todayISO()}.json`, json);
+  state.lastBackup = todayISO();
   const names = [];
   for await (const [name, handle] of dir.entries()) {
     if (handle.kind === "file" && /^data-\d{4}-\d{2}-\d{2}\.json$/.test(name)) names.push(name);
@@ -536,10 +573,53 @@ async function writeDailyBackup(json) {
 }
 function setSaveState(value) {
   state.saveState = value;
-  const el = $("#save-state");
-  if (!el) return;
-  el.className = `save-state ${value === "error" ? "error" : ""}`;
-  el.textContent = { saving: "Saving…", saved: "Saved", error: "Not saved" }[value];
+  renderStatusBar();
+}
+async function findLastBackup() {
+  try {
+    const names = [];
+    for await (const [name] of (await subDir(BACKUPS_DIR)).entries()) {
+      const m = /^data-(\d{4}-\d{2}-\d{2})\.json$/.exec(name);
+      if (m) names.push(m[1]);
+    }
+    state.lastBackup = names.sort().at(-1) || null;
+  } catch {
+    state.lastBackup = null;
+  }
+}
+function downloadBackup() {
+  download(`pathway-backup-${todayISO()}.json`, JSON.stringify(state.data, null, 2), "application/json");
+  toast("Backup downloaded. Keep it anywhere; restore it from Settings.");
+}
+async function restoreBackup() {
+  let handle;
+  try {
+    [handle] = await window.showOpenFilePicker({
+      startIn: await subDir(BACKUPS_DIR),
+      types: [{ description: "Pathway backup", accept: { "application/json": [".json"] } }],
+    });
+  } catch (err) {
+    if (err.name !== "AbortError") toast(`Couldn't open that file (${err.message})`, "error");
+    return;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(await (await handle.getFile()).text());
+  } catch {
+    return toast("That file isn't a Pathway backup.", "error");
+  }
+  if (!Array.isArray(parsed?.applications)) return toast("That file isn't a Pathway backup.", "error");
+  const incoming = normalizeData(parsed);
+  const message = `Replace your current data (${plural(state.data.applications.length, "application")}) with this backup (${plural(incoming.applications.length, "application")})?\n\nA copy of your current data is saved to the backups folder first.`;
+  if (!confirm(message)) return;
+  await writeFile(await subDir(BACKUPS_DIR), `before-restore-${Date.now()}.json`, JSON.stringify(state.data, null, 2));
+  // Resume versions are never deleted, so keep any the backup doesn't know about.
+  const known = new Set(incoming.resumes.map((r) => r.id));
+  for (const r of state.data.resumes) if (!known.has(r.id)) incoming.resumes.push(r);
+  state.data = incoming;
+  await saveNow();
+  renderView();
+  toast(`Restored ${plural(incoming.applications.length, "application")} from ${handle.name}`);
 }
 window.addEventListener("beforeunload", (event) => {
   if (saveTimer) {
@@ -575,19 +655,38 @@ async function boot() {
 async function chooseFolder() {
   let handle;
   try {
-    handle = await window.showDirectoryPicker({ id: "job-tracker", mode: "readwrite", startIn: "documents" });
+    handle = await window.showDirectoryPicker({ id: "pathway", mode: "readwrite", startIn: "documents" });
   } catch (err) {
-    if (err.name !== "AbortError") toast(err.message, "error");
+    console.error("showDirectoryPicker failed", err);
+    toast(
+      err.name === "AbortError"
+        ? `No folder was opened. If you did choose one, the browser blocked file access: check that "Sites can ask to edit files" is on at ${navigator.userAgent.includes("Edg/") ? "edge" : "chrome"}://settings/content/fileEditing, or try another browser.`
+        : `Couldn't open that folder (${err.name}: ${err.message})`,
+      "error"
+    );
     return;
   }
-  await kvSet("root", handle);
+  setBusy("Opening your folder…");
+  try {
+    await kvSet("root", handle);
+  } catch (err) {
+    // Not fatal: the app still works, you just pick the folder again next visit.
+    console.warn("Couldn't remember the folder", err);
+    toast(`Pathway couldn't remember this folder, so you'll pick it again next time (${err.name}: ${err.message}).`, "error");
+  }
   await openFolder(handle);
+}
+
+// Show progress on the welcome/reconnect screen while a folder opens.
+function setBusy(text) {
+  const button = $("#reconnect") || $("#choose");
+  if (button) { button.disabled = true; button.textContent = text; }
 }
 
 async function reconnect(handle) {
   const permission = await handle.requestPermission({ mode: "readwrite" });
-  if (permission === "granted") await openFolder(handle);
-  else toast("Permission is needed to read and save your tracker files.", "error");
+  if (permission === "granted") { setBusy("Opening…"); await openFolder(handle); }
+  else toast("Permission is needed to read and save your Pathway files.", "error");
 }
 
 async function openFolder(handle) {
@@ -597,11 +696,17 @@ async function openFolder(handle) {
     const raw = await readJsonFile(dir, DATA_FILE);
     state.data = normalizeData(raw);
     if (!raw) await saveNow();
+    await findLastBackup();
   } catch (err) {
     console.error(err);
     return renderLoadError(err);
   }
-  renderShell();
+  try {
+    renderShell();
+  } catch (err) {
+    console.error(err);
+    return renderLoadError(err);
+  }
   await syncResumes({ quiet: true });
 }
 
@@ -635,25 +740,33 @@ async function syncResumes({ quiet = false } = {}) {
     const seen = new Set();
     let added = 0, changed = 0, skipped = 0;
 
+    // Pass 1: hash every resume file in the folder.
+    const found = [];
     for await (const entry of walkFolder(state.root)) {
       const ext = extOf(entry.name);
       if (!RESUME_TYPES[ext]) continue;
       const file = await entry.handle.getFile();
       if (file.size > MAX_RESUME_BYTES) { skipped++; continue; }
-
       // Unchanged file (same path, size and timestamp): reuse its hash instead of re-reading it.
       const known = resumes.find(
         (r) => r.inFolder && r.path === entry.path && r.size === file.size && r.modifiedAt === file.lastModified
       );
       const hash = known ? known.hash : await sha256(await file.arrayBuffer());
+      found.push({ entry, file, ext, hash });
+    }
+    const present = new Set(found.map((f) => `${f.hash}|${f.entry.path}`));
+
+    // Pass 2: one version per distinct content.
+    for (const { entry, file, ext, hash } of found) {
       if (seen.has(hash)) continue; // identical copy of a file we already counted
       seen.add(hash);
 
       const existing = byHash.get(hash);
       if (existing) {
-        if (existing.path !== entry.path || !existing.inFolder) {
-          // Renamed, moved, or restored to an earlier version's exact content.
-          Object.assign(existing, { path: entry.path, name: entry.name, inFolder: true, modifiedAt: file.lastModified });
+        // Keep its path while that file is still there; follow it only if it was renamed, moved or restored.
+        if (!present.has(`${hash}|${existing.path}`) || !existing.inFolder) {
+          if (!present.has(`${hash}|${existing.path}`)) Object.assign(existing, { path: entry.path, name: entry.name });
+          Object.assign(existing, { inFolder: true, modifiedAt: file.lastModified });
           changed++;
         }
         continue;
@@ -732,6 +845,8 @@ function resumeDocuments() {
     .sort((a, b) => Number(b.latest.inFolder) - Number(a.latest.inFolder) || a.path.localeCompare(b.path));
 }
 const resumeById = (id) => state.data.resumes.find((r) => r.id === id) || null;
+// "v4.8 · Jack Wilson Resume.pdf": many version folders reuse the same file name.
+const resumeLabel = (r) => (r.path.includes("/") ? `${r.path.slice(0, r.path.indexOf("/"))} · ${r.name}` : r.name);
 
 // =====================================================================
 // Applications
@@ -739,8 +854,8 @@ const resumeById = (id) => state.data.resumes.find((r) => r.id === id) || null;
 function blankApplication() {
   const now = Date.now();
   return {
-    id: uuid(), company: "", title: "", status: "saved", appliedDate: "",
-    location: "", workMode: "", salary: "", url: "", source: "",
+    id: uuid(), company: "", title: "", status: "applied", appliedDate: todayISO(),
+    location: "", workMode: "", jobType: "", salary: "", url: "", source: "",
     contactName: "", contactEmail: "", followUpDate: "", resumeId: "",
     notes: "", description: "", createdAt: now, updatedAt: now, history: [],
   };
@@ -797,7 +912,7 @@ function visibleApplications() {
 function exportCsv() {
   const cols = [
     ["Company", "company"], ["Job title", "title"], ["Status", (a) => STATUS_LABEL[a.status]],
-    ["Date applied", "appliedDate"], ["Location", "location"], ["Work mode", (a) => WORK_MODES[a.workMode] || ""],
+    ["Date applied", "appliedDate"], ["Location", "location"], ["Work mode", (a) => WORK_MODES[a.workMode] || ""], ["Job type", (a) => JOB_TYPES[a.jobType] || ""],
     ["Salary", "salary"], ["Posting URL", "url"], ["Source", "source"], ["Contact", "contactName"],
     ["Contact email", "contactEmail"], ["Follow-up", "followUpDate"],
     ["Resume", (a) => resumeById(a.resumeId)?.path || ""], ["Notes", "notes"],
@@ -807,7 +922,7 @@ function exportCsv() {
   for (const app of state.data.applications) {
     rows.push(cols.map(([, get]) => cell(typeof get === "function" ? get(app) : app[get])).join(","));
   }
-  download(`applications-${todayISO()}.csv`, "﻿" + rows.join("\r\n"), "text/csv");
+  download(`pathway-applications-${todayISO()}.csv`, "﻿" + rows.join("\r\n"), "text/csv");
 }
 function download(name, contents, type) {
   const url = URL.createObjectURL(new Blob([contents], { type }));
@@ -821,16 +936,43 @@ function download(name, contents, type) {
 // =====================================================================
 // Rendering: screens before the app is connected
 // =====================================================================
-const brandMark = `<span class="brand-mark"><svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg></span>`;
+const ICONS = {
+  applications: '<rect x="2.5" y="7" width="19" height="13.5" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2.5 12.5h19"/>',
+  resumes: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M8.5 13h7M8.5 17h7"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  sync: '<path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  alert: '<circle cx="12" cy="12" r="9.5"/><path d="M12 8v4.5M12 16.5h.01"/>',
+  backup: '<path d="M12 21.5s8-3.8 8-9.8V5l-8-3-8 3v6.7c0 6 8 9.8 8 9.8z"/><path d="m8.5 11.5 2.5 2.5 4.5-4.5"/>',
+};
+function icon(name, size = 16, cls = "") {
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+// Pathway logo: a route from where you start (ring) to where you're headed (glowing dot).
+let logoCount = 0;
+function logo({ animate = false } = {}) {
+  const id = `pw-grad-${++logoCount}`;
+  return `<span class="brand-mark ${animate ? "logo-draw" : ""}" aria-hidden="true"><svg viewBox="0 0 32 32">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+    <rect width="32" height="32" rx="8" fill="url(#${id})"/>
+    <g transform="translate(16 16) scale(.68) translate(-16 -16.3)">
+      <path class="route" pathLength="1" d="M9 7.6V12.5a3.5 3.5 0 0 0 3.5 3.5h7a3.5 3.5 0 0 1 3.5 3.5V23.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="9" cy="5" r="2.4" fill="none" stroke="#fff" stroke-width="2.4"/>
+      <g class="goal"><circle cx="23" cy="27" r="5" fill="#fff" opacity=".3"/><circle cx="23" cy="27" r="3.1" fill="#fff"/></g>
+    </g></svg></span>`;
+}
 
 function renderWelcome() {
   $("#root").innerHTML = `
     <div class="screen"><div class="welcome">
-      ${brandMark}
-      <h1>Job Tracker</h1>
-      <p>Track every application and exactly which resume you sent. Everything is saved as files in your resume folder: no server, no account.</p>
+      ${logo({ animate: true })}
+      <h1>Pathway</h1>
+      <p>Every application, and exactly which resume you sent. Saved as files in your resume folder: no server, no account.</p>
       <button class="btn btn-primary btn-lg" id="choose">Choose your resume folder</button>
-      <p class="fine">The tracker keeps its data in a <b>${APP_DIR}</b> folder inside the folder you pick, so OneDrive backs it up with your resumes.</p>
+      <p class="fine">Version ${APP_VERSION} · Pathway keeps its data in a <b>${APP_DIR}</b> folder inside the folder you pick, so OneDrive backs it up with your resumes.</p>
     </div></div>`;
   $("#choose").onclick = chooseFolder;
 }
@@ -838,10 +980,10 @@ function renderWelcome() {
 function renderReconnect(handle) {
   $("#root").innerHTML = `
     <div class="screen"><div class="welcome">
-      ${brandMark}
+      ${logo()}
       <h1>Welcome back</h1>
-      <p>Allow access to <b>${esc(handle.name)}</b> to open your tracker. Pick <b>“Allow on every visit”</b> to skip this step next time.</p>
-      <button class="btn btn-primary btn-lg" id="reconnect">Open my tracker</button>
+      <p>Allow access to <b>${esc(handle.name)}</b> to open Pathway. Pick <b>“Allow on every visit”</b> to skip this step next time.</p>
+      <button class="btn btn-primary btn-lg" id="reconnect">Open Pathway</button>
       <div class="alt"><button class="btn btn-ghost" id="choose">Use a different folder</button></div>
     </div></div>`;
   $("#reconnect").onclick = () => reconnect(handle);
@@ -851,17 +993,17 @@ function renderReconnect(handle) {
 function renderUnsupported() {
   $("#root").innerHTML = `
     <div class="screen"><div class="welcome">
-      ${brandMark}
+      ${logo()}
       <h1>Open this in Edge or Chrome</h1>
-      <p>Job Tracker saves to a folder on your computer, which this browser doesn't allow. Open <b>job-tracker.html</b> in Microsoft Edge or Google Chrome.</p>
+      <p>Pathway saves to a folder on your computer, which this browser doesn't allow. Open <b>pathway.html</b> in Microsoft Edge or Google Chrome.</p>
     </div></div>`;
 }
 
 function renderLoadError(err) {
   $("#root").innerHTML = `
     <div class="screen"><div class="welcome">
-      ${brandMark}
-      <h1>Couldn't read your tracker data</h1>
+      ${logo()}
+      <h1>Couldn't read your Pathway data</h1>
       <p><b>${APP_DIR}\\${DATA_FILE}</b> couldn't be read (${esc(err.message)}). Nothing was overwritten. Replace it with a copy from the <b>${APP_DIR}\\${BACKUPS_DIR}</b> folder, then reload.</p>
       <button class="btn btn-primary btn-lg" onclick="location.reload()">Reload</button>
       <div class="alt"><button class="btn btn-ghost" id="choose">Use a different folder</button></div>
@@ -874,47 +1016,81 @@ function renderLoadError(err) {
 // =====================================================================
 function renderShell() {
   $("#root").innerHTML = `
-    <header class="topbar"><div class="topbar-inner">
-      <div class="brand">${brandMark}Job Tracker</div>
-      <nav class="tabs">
-        <button class="tab" data-view="applications">Applications</button>
-        <button class="tab" data-view="resumes">Resumes</button>
-      </nav>
-      <div class="topbar-right">
-        <span id="save-state" class="save-state hide-sm"></span>
+    <div class="shell">
+      <nav class="activity" aria-label="Pathway">
+        ${logo()}
+        <button class="act-btn" data-view="applications" title="Applications">${icon("applications", 22)}</button>
+        <button class="act-btn" data-view="resumes" title="Resumes">${icon("resumes", 22)}</button>
+        <div class="act-spacer"></div>
         <details class="menu">
-          <summary class="btn btn-ghost" aria-label="More">•••</summary>
+          <summary class="act-btn" title="Settings">${icon("settings", 22)}</summary>
           <div class="menu-items">
+            <button data-action="download-backup">Download a backup</button>
+            <button data-action="restore-backup">Restore from a backup…</button>
+            <hr>
             <button data-action="export-csv">Export applications (CSV)</button>
             <button data-action="sync">Sync resume folder</button>
-            <button data-action="change-folder">Change folder…</button>
+            <button data-action="change-folder">Open a different folder…</button>
+            <div class="menu-note">Pathway also saves a backup automatically every day in <b>${APP_DIR}\\${BACKUPS_DIR}</b> (last ${KEEP_BACKUPS} days). Your data lives in your folder, not the browser, so clearing cookies won't touch it.</div>
           </div>
         </details>
-      </div>
-    </div></header>
-    <main id="view"></main>
+      </nav>
+      <main id="view"></main>
+      <footer class="statusbar" id="statusbar"></footer>
+    </div>
     <div id="drawer-root"></div>`;
 
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.onclick = () => { state.view = tab.dataset.view; renderView(); };
+  document.querySelectorAll(".act-btn[data-view]").forEach((btn) => {
+    btn.onclick = () => { state.view = btn.dataset.view; renderView(); };
   });
-  $(".menu-items").onclick = (event) => {
-    const action = event.target.closest("button")?.dataset.action;
+  const runAction = (event) => {
+    const action = event.target.closest("[data-action]")?.dataset.action;
+    if (!action) return;
     $(".menu").open = false;
     if (action === "export-csv") exportCsv();
     if (action === "sync") syncResumes();
     if (action === "change-folder") chooseFolder();
+    if (action === "download-backup") downloadBackup();
+    if (action === "restore-backup") restoreBackup();
   };
-  setSaveState(state.saveState);
+  $(".menu-items").onclick = runAction;
+  $("#statusbar").onclick = runAction;
+  document.addEventListener("click", (event) => {
+    const menu = $(".menu");
+    if (menu?.open && !menu.contains(event.target)) menu.open = false;
+  });
   renderView();
 }
+
+function renderStatusBar() {
+  const bar = $("#statusbar");
+  if (!bar || !state.data) return;
+  const apps = state.data.applications;
+  const active = apps.filter((a) => isActive(a.status)).length;
+  const save = {
+    saving: `${icon("sync", 13, "spin")} Saving…`,
+    saved: `${icon("check", 13)} Saved`,
+    error: `${icon("alert", 13)} Not saved`,
+  }[state.saveState];
+  const backup = state.lastBackup ? (state.lastBackup === todayISO() ? "today" : fmtDay(state.lastBackup)) : "none yet";
+  bar.innerHTML = `
+    <button class="sb-item" data-action="change-folder" title="Open a different folder">${icon("folder", 13)} ${esc(state.root.name)}</button>
+    <button class="sb-item" data-action="sync" title="Sync resume folder">${icon("sync", 13, state.syncing ? "spin" : "")} ${state.syncing ? "Syncing…" : state.lastSync ? `Synced ${ago(state.lastSync)}` : "Not synced"}</button>
+    <span class="sb-item ${state.saveState === "error" ? "error" : ""}">${save}</span>
+    <div class="sb-right">
+      <span class="sb-item">${active} active · ${apps.length} total</span>
+      <button class="sb-item" data-action="download-backup" title="Daily backups are kept in ${APP_DIR}\\${BACKUPS_DIR}. Click to download one now.">${icon("backup", 13)} Backup: ${backup}</button>
+      <span class="sb-item dim">Pathway ${APP_VERSION}</span>
+    </div>`;
+}
+setInterval(renderStatusBar, 30_000);
 
 function renderView() {
   const view = $("#view");
   if (!view || !state.data) return;
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.toggleAttribute("aria-current", tab.dataset.view === state.view);
-    if (tab.dataset.view === state.view) tab.setAttribute("aria-current", "page");
+  document.querySelectorAll(".act-btn[data-view]").forEach((btn) => {
+    if (btn.dataset.view === state.view) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   });
   const focused = document.activeElement?.id;
   const caret = document.activeElement?.selectionStart;
@@ -925,12 +1101,13 @@ function renderView() {
     if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret);
   }
   state.view === "applications" ? bindApplications(view) : bindResumes(view);
+  renderStatusBar();
 }
 
 // ---------- Applications view ----------
 function statusSelect(app) {
   return `<select class="pill" data-status="${app.status}" data-status-for="${app.id}" aria-label="Status">
-    ${STATUSES.map((s) => `<option value="${s.key}" ${s.key === app.status ? "selected" : ""}>${s.label}</option>`).join("")}
+    ${statusChoices(app.status).map((s) => `<option value="${s.key}" ${s.key === app.status ? "selected" : ""}>${s.label}</option>`).join("")}
   </select>`;
 }
 function companyCell(app) {
@@ -1011,7 +1188,7 @@ function tableHtml(apps) {
           <td>${esc(a.title)}</td>
           <td>${statusSelect(a)}</td>
           <td class="muted nowrap hide-sm">${fmtDay(a.appliedDate)}</td>
-          <td class="muted hide-sm"><div class="truncate" title="${esc(resume?.path || "")}">${resume ? esc(resume.name) : ""}</div></td>
+          <td class="muted hide-sm"><div class="truncate" title="${esc(resume?.path || "")}">${resume ? esc(resumeLabel(resume)) : ""}</div></td>
           <td class="nowrap hide-sm">${followUpText(a)}</td>
           <td class="faint nowrap right hide-sm">${ago(a.updatedAt)}</td>
         </tr>`;
@@ -1021,7 +1198,8 @@ function tableHtml(apps) {
 
 function boardHtml(apps) {
   const closed = state.data.applications.filter((a) => !isActive(a.status)).length;
-  const columns = ACTIVE_STATUSES.map((status) => {
+  const statuses = boardStatuses();
+  const columns = statuses.map((status) => {
     const cards = apps.filter((a) => a.status === status);
     return `<section class="column" data-drop="${status}">
       <div class="column-head"><span class="pill" data-status="${status}">${STATUS_LABEL[status]}</span><span class="count">${cards.length}</span></div>
@@ -1033,7 +1211,7 @@ function boardHtml(apps) {
         </article>`).join("")}
     </section>`;
   }).join("");
-  return `<div class="board">${columns}</div>
+  return `<div class="board" style="grid-template-columns: repeat(${statuses.length}, minmax(220px, 1fr))">${columns}</div>
     ${closed ? `<p class="faint" style="margin-top:12px">${plural(closed, "closed application")} hidden. Switch to List and choose Closed to see them.</p>` : ""}`;
 }
 
@@ -1046,11 +1224,12 @@ function bindApplications(view) {
     const filter = target.closest("[data-filter]")?.dataset.filter;
     if (filter) { state.filter = filter; return renderView(); }
     const layout = target.closest("[data-layout]")?.dataset.layout;
-    if (layout) { state.layout = layout; localStorage.setItem("jt.layout", layout); return renderView(); }
+    if (layout) { state.layout = layout; localStorage.setItem("pathway.layout", layout); return renderView(); }
     const sortKey = target.closest("[data-sort]")?.dataset.sort;
     if (sortKey) {
       const same = state.sort.key === sortKey;
       state.sort = { key: sortKey, dir: same && state.sort.dir === "asc" ? "desc" : same ? "asc" : (["updatedAt", "appliedDate"].includes(sortKey) ? "desc" : "asc") };
+      localStorage.setItem("pathway.sort", JSON.stringify(state.sort));
       return renderView();
     }
     const id = target.closest("[data-open]")?.dataset.open;
@@ -1090,6 +1269,21 @@ function usedTag(n) {
   return n ? `<span class="tag used">Used in ${plural(n, "application")}</span>` : "";
 }
 
+// Group files by their top-level folder (e.g. "v4.8"), newest version folder first.
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+const folderOf = (path) => (path.includes("/") ? path.slice(0, path.indexOf("/")) : "");
+function resumeGroups(docs) {
+  const groups = new Map();
+  for (const doc of docs) {
+    const folder = folderOf(doc.path);
+    if (!groups.has(folder)) groups.set(folder, []);
+    groups.get(folder).push(doc);
+  }
+  return [...groups.entries()]
+    .map(([folder, items]) => ({ folder, docs: items.sort((a, b) => natural(a.path, b.path)) }))
+    .sort((a, b) => (a.folder === "") - (b.folder === "") || natural(b.folder, a.folder));
+}
+
 function resumesHtml() {
   const docs = resumeDocuments();
   const inFolder = docs.filter((d) => d.latest.inFolder).length;
@@ -1105,32 +1299,41 @@ function resumesHtml() {
       </div>
       <button class="btn" data-action="sync" ${state.syncing ? "disabled" : ""}>${state.syncing ? "Syncing…" : "Sync now"}</button>
     </div>
-    <p class="muted" style="margin:-12px 0 22px">Every time a file changes, the previous copy is kept as an earlier version. Applications link to the exact version you sent.</p>`;
+    <p class="muted" style="margin:-12px 0 22px">If you edit a file, Pathway keeps the previous copy too, so applications always open the exact resume you sent.</p>`;
 
   if (docs.length === 0) {
     return head + `<div class="empty"><h3>${state.syncing ? "Reading your folder…" : "No resumes found"}</h3>
       ${state.syncing ? "" : "Add PDF or Word files to your folder, then click Sync now."}</div>`;
   }
 
-  const list = shown.map(({ path, versions, latest }) => {
-    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+  const docHtml = ({ path, versions, latest }) => {
+    const sub = path.split("/").slice(1, -1).join("/"); // nested folders below the group folder
     const older = versions.slice(1);
     return `<div class="doc">
       ${fileIcon(latest)}
       <div class="doc-body">
         <div class="doc-name">${esc(latest.name)}${latest.inFolder ? "" : `<span class="tag">Not in folder</span>`}${usedTag(latest.used)}</div>
-        <div class="doc-meta">${folder ? `${esc(folder)} · ` : ""}${versions.length > 1 ? `v${latest.version} · ` : ""}${fmtStamp(latest.modifiedAt)} · ${fmtSize(latest.size)}</div>
-        ${older.length ? `<details class="versions"><summary>${plural(older.length, "earlier version")}</summary>
-          ${older.map((v) => `<div class="version"><span>v${v.version} · ${fmtStamp(v.modifiedAt)} · ${fmtSize(v.size)}${v.used ? ` · used in ${plural(v.used, "application")}` : ""}</span>
+        <div class="doc-meta">${sub ? `${esc(sub)} · ` : ""}${fmtStamp(latest.modifiedAt)} · ${fmtSize(latest.size)}</div>
+        ${older.length ? `<details class="versions"><summary>${older.length === 1 ? "1 earlier copy" : `${older.length} earlier copies`} from before you edited it</summary>
+          ${older.map((v) => `<div class="version"><span>${fmtStamp(v.modifiedAt)} · ${fmtSize(v.size)}${v.used ? ` · used in ${plural(v.used, "application")}` : ""}</span>
             <button class="link-btn" data-resume="${v.id}">Open</button></div>`).join("")}
         </details>` : ""}
       </div>
       <button class="link-btn" data-resume="${latest.id}">Open</button>
     </div>`;
+  };
+
+  const groups = resumeGroups(shown).map(({ folder, docs: items }) => {
+    const used = items.reduce((n, d) => n + d.versions.reduce((m, v) => m + v.used, 0), 0);
+    return `<section class="group">
+      <div class="group-head"><h2>${folder ? esc(folder) : "Other files"}</h2>
+        <span class="faint">${plural(items.length, "file")}${used ? ` · sent with ${plural(used, "application")}` : ""}</span></div>
+      <div class="doc-list">${items.map(docHtml).join("")}</div>
+    </section>`;
   }).join("");
 
   return head + `<div class="toolbar"><input id="resume-search" class="search" type="search" placeholder="Search files" value="${esc(state.resumeSearch)}" autocomplete="off"></div>
-    ${shown.length ? `<div class="doc-list">${list}</div>` : `<div class="empty"><h3>No files match</h3></div>`}`;
+    ${shown.length ? groups : `<div class="empty"><h3>No files match</h3></div>`}`;
 }
 
 function bindResumes(view) {
@@ -1148,14 +1351,17 @@ function bindResumes(view) {
 // Drawer: add / edit an application
 // =====================================================================
 function resumeOptions(selectedId) {
-  const docs = resumeDocuments();
-  const current = docs.filter((d) => d.latest.inFolder).map((d) => d.latest);
-  const earlier = docs.flatMap((d) => (d.latest.inFolder ? d.versions.slice(1) : d.versions));
   const option = (r, suffix = "") =>
-    `<option value="${r.id}" ${r.id === selectedId ? "selected" : ""}>${esc(r.path)}${suffix}</option>`;
-  return `<option value="">None</option>
-    ${current.length ? `<optgroup label="In your folder">${current.map((r) => option(r)).join("")}</optgroup>` : ""}
-    ${earlier.length ? `<optgroup label="Earlier versions">${earlier.map((r) => option(r, ` (v${r.version}, ${fmtStamp(r.modifiedAt)})`)).join("")}</optgroup>` : ""}`;
+    `<option value="${r.id}" ${r.id === selectedId ? "selected" : ""}>${esc(r.name)}${suffix}</option>`;
+  const groups = resumeGroups(resumeDocuments()).map(({ folder, docs }) => {
+    const items = docs.flatMap((d) =>
+      d.versions.map((v, i) =>
+        option(v, !v.inFolder && i === 0 ? " (no longer in folder)" : i > 0 ? ` (earlier copy, ${fmtStamp(v.modifiedAt)})` : "")
+      )
+    );
+    return `<optgroup label="${esc(folder || "Other files")}">${items.join("")}</optgroup>`;
+  });
+  return `<option value="">None</option>${groups.join("")}`;
 }
 
 function openDrawer(existing) {
@@ -1176,7 +1382,7 @@ function openDrawer(existing) {
 
           <div class="props">
             <label for="f-status">Status</label>
-            <select id="f-status" name="status">${STATUSES.map((s) => `<option value="${s.key}" ${s.key === app.status ? "selected" : ""}>${s.label}</option>`).join("")}</select>
+            <select id="f-status" name="status">${statusChoices(app.status).map((s) => `<option value="${s.key}" ${s.key === app.status ? "selected" : ""}>${s.label}</option>`).join("")}</select>
 
             <label for="f-applied">Date applied</label>
             <input id="f-applied" name="appliedDate" type="date" value="${esc(app.appliedDate)}">
@@ -1200,6 +1406,12 @@ function openDrawer(existing) {
             <select id="f-mode" name="workMode">
               <option value="">—</option>
               ${Object.entries(WORK_MODES).map(([k, v]) => `<option value="${k}" ${k === app.workMode ? "selected" : ""}>${v}</option>`).join("")}
+            </select>
+
+            <label for="f-type">Job type</label>
+            <select id="f-type" name="jobType">
+              <option value="">—</option>
+              ${Object.entries(JOB_TYPES).map(([k, v]) => `<option value="${k}" ${k === app.jobType ? "selected" : ""}>${v}</option>`).join("")}
             </select>
 
             <label for="f-salary">Salary</label>
@@ -1230,7 +1442,7 @@ function openDrawer(existing) {
 
           ${history.length ? `<div class="section">
             <div class="section-title">History</div>
-            <ul class="timeline">${history.map((h) => `<li><span class="pill" data-status="${h.status}">${STATUS_LABEL[h.status] || esc(h.status)}</span>${fmtStamp(h.at)}</li>`).join("")}</ul>
+            <ul class="timeline">${history.map((h) => `<li><span class="pill" data-status="${h.status}">${STATUS_LABEL[h.status] || esc(h.status)}</span>${h.imported ? "from your spreadsheet" : fmtStamp(h.at)}</li>`).join("")}</ul>
           </div>` : ""}
         </div>
         <div class="drawer-foot">
@@ -1332,8 +1544,16 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// Never fail silently: surface any unexpected error on screen.
+window.addEventListener("unhandledrejection", (event) => {
+  console.error(event.reason);
+  const reason = event.reason;
+  toast(`Something went wrong: ${reason?.name ? `${reason.name}: ` : ""}${reason?.message || reason}`, "error");
+});
+window.addEventListener("error", (event) => toast(`Something went wrong: ${event.message}`, "error"));
+
 // Exposed for automated tests only.
-window.JobTracker = { state, openFolder, syncResumes, saveNow };
+window.Pathway = { state, openFolder, syncResumes, saveNow };
 
 boot();
 </script>
