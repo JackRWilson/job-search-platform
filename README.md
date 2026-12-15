@@ -10,7 +10,8 @@ A single-file app (`pathway.html`) for tracking job applications and the exact r
 Hosted copy: https://jackrwilson.github.io/job-search-platform/ (same file, served by GitHub Pages; data still stays in your folder).
 
 ## What it does
-- **Applications**: list or board, search, status history, follow-up dates, CSV export.
+- **Applications**: list or board, search, status history, CSV export.
+- **Job descriptions**: pasted postings are tidied automatically (spacing, bullets, headings; no words removed), with a Format button, an Expand reading view, and Settings → Format all job descriptions.
 - **Quick add**: paste a job link and Pathway fills in what the link itself shows (company, source, sometimes the title) for LinkedIn, Indeed, Handshake, Hiring Café, Workday, Greenhouse, Lever, iCIMS and company career sites. The page is never fetched.
 - **No-response suggestions**: applications sitting at Applied for 30+ days (adjustable in Settings) can be moved to No response in one click.
 - **Resumes**: every version kept; click a resume to see the applications sent with it and how they went, and open the exact copy sent from any application.

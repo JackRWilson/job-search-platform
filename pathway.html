@@ -302,6 +302,23 @@ details.versions summary:hover { color: var(--text); }
 .section { margin-top: 26px; }
 .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
 .section textarea { border-color: var(--border); resize: vertical; min-height: 90px; }
+.section-title { display: flex; align-items: center; }
+.section-actions { margin-left: auto; display: flex; gap: 14px; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+.reader-scrim { z-index: 25; }
+.reader {
+  position: fixed; z-index: 26; inset: 4vh 0 calc(4vh + 26px); margin: 0 auto; width: min(800px, 94vw);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; animation: fade .15s;
+}
+.reader-head { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.reader-head .crumb { color: var(--muted); font-size: 12px; }
+.reader-title { font-weight: 600; font-size: 16px; }
+.reader-body { flex: 1; overflow-y: auto; padding: 28px 48px 44px; font-size: 15.5px; line-height: 1.7; }
+.reader-body h3 { font-size: 16px; font-weight: 650; margin: 26px 0 6px; letter-spacing: -.01em; }
+.reader-body h3:first-child { margin-top: 0; }
+.reader-body p { margin: 0 0 14px; }
+.reader-body ul { margin: 4px 0 16px; padding-left: 22px; }
+.reader-body li { margin: 4px 0; }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .timeline li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; color: var(--muted); }
 .error-text { color: var(--danger); font-size: 13px; }
@@ -415,7 +432,7 @@ details.versions summary:hover { color: var(--text); }
 // =====================================================================
 // Constants
 // =====================================================================
-const APP_VERSION = "2026.12.14-6";
+const APP_VERSION = "2026.12.14-7";
 const APP_DIR = "_pathway";
 const DATA_FILE = "data.json";
 const VERSIONS_DIR = "versions";
@@ -473,7 +490,10 @@ const state = {
   filter: "active",
   search: "",
   resumeSearch: "",
-  sort: JSON.parse(localStorage.getItem("pathway.sort") || "null") || { key: "appliedDate", dir: "desc" },
+  sort: (() => {
+    const saved = JSON.parse(localStorage.getItem("pathway.sort") || "null");
+    return saved && saved.key !== "followUpDate" ? saved : { key: "appliedDate", dir: "desc" };
+  })(),
   staleDays: Number(localStorage.getItem("pathway.staleDays")) || 30,
   resumePath: null,    // the resume file whose detail page is open
   lastBackup: null,    // "YYYY-MM-DD" of the newest daily backup
@@ -944,7 +964,7 @@ function blankApplication() {
   return {
     id: uuid(), company: "", title: "", status: "applied", appliedDate: todayISO(),
     location: "", workMode: "", jobType: "", salary: "", url: "", source: "",
-    contactName: "", contactEmail: "", followUpDate: "", resumeId: "",
+    contactName: "", contactEmail: "", resumeId: "",
     notes: "", description: "", createdAt: now, updatedAt: now, history: [],
   };
 }
@@ -965,11 +985,10 @@ function stats() {
   const responded = sent.filter(
     (a) => RESPONDED_STATUSES.has(a.status) || a.history.some((h) => RESPONDED_STATUSES.has(h.status))
   );
-  const today = todayISO();
   return {
     active: apps.filter((a) => isActive(a.status)).length,
     interviewing: apps.filter((a) => a.status === "screening" || a.status === "interviewing").length,
-    followUps: apps.filter((a) => isActive(a.status) && a.followUpDate && a.followUpDate <= today).length,
+    last30: apps.filter((a) => a.status !== "saved" && a.appliedDate && daysSince(a.appliedDate) < 30).length,
     responseRate: sent.length ? Math.round((responded.length / sent.length) * 100) : null,
     sent: sent.length,
   };
@@ -1139,7 +1158,7 @@ function exportCsv() {
     ["Company", "company"], ["Job title", "title"], ["Status", (a) => STATUS_LABEL[a.status]],
     ["Date applied", "appliedDate"], ["Location", "location"], ["Work mode", (a) => WORK_MODES[a.workMode] || ""], ["Job type", (a) => JOB_TYPES[a.jobType] || ""],
     ["Salary", "salary"], ["Posting URL", "url"], ["Source", "source"], ["Contact", "contactName"],
-    ["Contact email", "contactEmail"], ["Follow-up", "followUpDate"],
+    ["Contact email", "contactEmail"],
     ["Resume", (a) => resumeById(a.resumeId)?.path || ""], ["Notes", "notes"],
   ];
   const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -1260,6 +1279,8 @@ function renderShell() {
             <button data-action="change-folder">Open a different folder…</button>
             <hr>
             <label class="menu-field">Suggest "No response" after ${staleDaysSelect("menu-stale-days")}</label>
+            <label class="menu-field"><input type="checkbox" id="auto-format" ${autoFormat() ? "checked" : ""}> Format job descriptions when pasted</label>
+            <button data-action="format-all">Format all job descriptions…</button>
             <div class="menu-note">Pathway also saves a backup automatically every day in <b>${APP_DIR}\\${BACKUPS_DIR}</b> (last ${KEEP_BACKUPS} days). Your data lives in your folder, not the browser, so clearing cookies won't touch it.</div>
           </div>
         </details>
@@ -1267,7 +1288,8 @@ function renderShell() {
       <main id="view"></main>
       <footer class="statusbar" id="statusbar"></footer>
     </div>
-    <div id="drawer-root"></div>`;
+    <div id="drawer-root"></div>
+    <div id="reader-root"></div>`;
 
   document.querySelectorAll(".act-btn[data-view]").forEach((btn) => {
     btn.onclick = () => {
@@ -1286,6 +1308,7 @@ function renderShell() {
     if (action === "change-folder") chooseFolder();
     if (action === "download-backup") downloadBackup();
     if (action === "restore-backup") restoreBackup();
+    if (action === "format-all") formatAllDescriptions();
   };
   $(".menu-items").onclick = runAction;
   $("#statusbar").onclick = runAction;
@@ -1348,6 +1371,10 @@ function renderView() {
 // "No response after N days" can be changed from the banner or the settings menu.
 document.addEventListener("change", (event) => {
   if (state.data && event.target.matches?.("[data-stale-days]")) setStaleDays(Number(event.target.value));
+  if (event.target.id === "auto-format") {
+    localStorage.setItem("pathway.autoFormat", event.target.checked ? "on" : "off");
+    toast(event.target.checked ? "Job descriptions will be formatted when you paste them" : "Pasted job descriptions are kept exactly as pasted");
+  }
 });
 
 // Hover tooltips for chart marks: anything with data-tip.
@@ -1372,11 +1399,6 @@ function statusSelect(app) {
 function companyCell(app) {
   const name = app.company || "Untitled";
   return `<div class="company"><span class="avatar" style="background:${avatarColor(name)}">${esc(name[0].toUpperCase())}</span>${esc(name)}</div>`;
-}
-function followUpText(app) {
-  if (!app.followUpDate) return "";
-  const due = isActive(app.status) && app.followUpDate <= todayISO();
-  return `<span class="${due ? "due" : "muted"}">${due ? "Due " : ""}${fmtDay(app.followUpDate)}</span>`;
 }
 
 function applicationsHtml() {
@@ -1404,7 +1426,7 @@ function applicationsHtml() {
       <div class="stat"><div class="stat-label">Active</div><div class="stat-value">${s.active}</div></div>
       <div class="stat"><div class="stat-label">Screening or interviewing</div><div class="stat-value">${s.interviewing}</div></div>
       <div class="stat"><div class="stat-label">Response rate</div><div class="stat-value">${s.responseRate == null ? "—" : s.responseRate + "%"}</div></div>
-      <div class="stat"><div class="stat-label">Follow-ups due</div><div class="stat-value ${s.followUps ? "warn" : ""}">${s.followUps}</div></div>
+      <div class="stat"><div class="stat-label">Applied in the last 30 days</div><div class="stat-value">${s.last30}</div></div>
     </div>`;
 
   const stale = staleApplications();
@@ -1452,7 +1474,7 @@ function tableHtml(apps) {
     <thead><tr>
       ${col("company", "Company")}${col("title", "Role")}${col("status", "Status")}
       ${col("appliedDate", "Applied", "hide-sm")}<th class="hide-sm">Resume</th>
-      ${col("followUpDate", "Follow-up", "hide-sm")}${col("updatedAt", "Updated", "right hide-sm")}
+      ${col("updatedAt", "Updated", "right hide-sm")}
     </tr></thead>
     <tbody>
       ${apps.map((a) => {
@@ -1463,7 +1485,6 @@ function tableHtml(apps) {
           <td>${statusSelect(a)}</td>
           <td class="muted nowrap hide-sm">${fmtDay(a.appliedDate)}</td>
           <td class="hide-sm">${resume ? `<button class="link-btn resume-link" data-resume="${resume.id}" title="Open the copy you sent: ${esc(resume.path)}">${esc(resumeLabel(resume))}</button>` : ""}</td>
-          <td class="nowrap hide-sm">${followUpText(a)}</td>
           <td class="faint nowrap right hide-sm">${ago(a.updatedAt)}</td>
         </tr>`;
       }).join("")}
@@ -1481,7 +1502,7 @@ function boardHtml(apps) {
         <article class="card" draggable="true" data-card="${a.id}" data-open="${a.id}">
           <div class="card-title">${esc(a.title || "Untitled role")}</div>
           <div class="muted">${esc(a.company)}</div>
-          <div class="card-meta">${a.appliedDate ? `<span>${fmtDay(a.appliedDate)}</span>` : ""}${a.followUpDate ? followUpText(a) : ""}</div>
+          <div class="card-meta">${a.appliedDate ? `<span>${fmtDay(a.appliedDate)}</span>` : ""}</div>
         </article>`).join("")}
     </section>`;
   }).join("");
@@ -1940,8 +1961,6 @@ function openDrawer(existing) {
             <label for="f-email">Contact email</label>
             <input id="f-email" name="contactEmail" type="email" value="${esc(app.contactEmail)}">
 
-            <label for="f-follow">Follow up on</label>
-            <input id="f-follow" name="followUpDate" type="date" value="${esc(app.followUpDate)}">
           </div>
           <datalist id="sources">${sourceChoices().map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
 
@@ -1950,8 +1969,13 @@ function openDrawer(existing) {
             <textarea name="notes" rows="4" placeholder="Anything worth remembering…">${esc(app.notes)}</textarea>
           </div>
           <div class="section">
-            <div class="section-title">Job description</div>
-            <textarea name="description" rows="6" placeholder="Paste the posting so you have it after it's taken down">${esc(app.description)}</textarea>
+            <div class="section-title">Job description
+              <span class="section-actions">
+                <button type="button" class="link-btn" id="format-desc" title="Tidy spacing, bullets and headings (Ctrl+Z undoes it)">Format</button>
+                <button type="button" class="link-btn" id="expand-desc" title="Read it in a larger view">Expand</button>
+              </span>
+            </div>
+            <textarea id="f-description" name="description" rows="10" placeholder="Paste the posting so you have it after it's taken down${autoFormat() ? ". It's formatted automatically when you paste." : ""}">${esc(app.description)}</textarea>
           </div>
 
           ${history.length ? `<div class="section">
@@ -1987,6 +2011,21 @@ function openDrawer(existing) {
   };
   $("#f-resume").onchange = () => ($("#open-resume").hidden = !$("#f-resume").value);
   $("#open-resume").onclick = () => openResume($("#f-resume").value);
+  const desc = $("#f-description");
+  $("#format-desc").onclick = () => {
+    const tidy = formatDescription(desc.value);
+    if (tidy === desc.value) return toast(desc.value.trim() ? "Already formatted" : "Paste a job description first");
+    replaceText(desc, tidy);
+    toast("Formatted. Ctrl+Z undoes it.");
+  };
+  desc.onpaste = (event) => {
+    const pasted = event.clipboardData?.getData("text/plain");
+    if (!autoFormat() || !pasted || desc.value.trim()) return; // only when pasting into an empty box
+    event.preventDefault();
+    replaceText(desc, formatDescription(pasted));
+  };
+  $("#expand-desc").onclick = () =>
+    openReader(desc.value, [form.elements.title.value, form.elements.company.value].filter(Boolean).join(" · "));
   $("#f-url").oninput = () => {
     const raw = $("#f-url").value.trim();
     const link = $("#open-url");
@@ -2010,7 +2049,130 @@ function openDrawer(existing) {
   (isNew ? $("#f-url") : $(".drawer-head .btn")).focus();
 }
 
-const LINK_HINT = "Fills in what it can from the link itself, like the company and where you found it. The page isn't opened.";
+// ---------- Job descriptions: tidy pasted postings and read them large ----------
+const autoFormat = () => localStorage.getItem("pathway.autoFormat") !== "off";
+const BULLET_RE = /^[•·▪●◦○■□▸►➢✓✔*\-–—]\s*/;
+const KNOWN_HEADING_RE = /^(about|what|who|why|how|where|responsibilities|requirements|qualifications|preferred|required|minimum|basic|desired|benefits|perks|compensation|pay|salary|education|skills|experience|key|job|position|duties|nice to have|bonus|location|equal|additional|overview|summary|the role|the team|the opportunity|your|our|you|we)\b/i;
+
+function looksLikeHeading(line) {
+  if (line.length > 80 || !/^[A-Z0-9"“']/.test(line)) return false;
+  const words = line.replace(/[:?]$/, "").split(" ");
+  if (words.length > 10) return false;
+  const shouting = /[A-Z]{2}/.test(line) && line === line.toUpperCase();
+  // "What you'll do?" / "WHY INTERN AT GENERAL MILLS?" are headings; other sentences aren't.
+  if (line.endsWith("?")) return shouting || /^(what|why|who|how|where|are you|do you|is this)\b/i.test(line);
+  if (/[.;,!]$/.test(line)) return false;
+  if (shouting) return true;
+  if (line.endsWith(":")) return true;
+  const capitalized = words.filter((w) => /^[A-Z0-9&("“']/.test(w)).length / words.length;
+  return KNOWN_HEADING_RE.test(line) || capitalized >= 0.6 || words.length <= 3;
+}
+
+// Pasted text -> [{ type: "h" | "li" | "p", text }]
+function descriptionBlocks(raw) {
+  const text = String(raw || "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[   \t]/g, " ")
+    .replace(/[​‌‍‎‏⁠﻿]/g, "")
+    .replace(/[‐‑]/g, "-")
+    .replace(/ +([•▪●◦■]) +/g, "\n$1 "); // bullets run together on one line
+  // Re-join lines that were hard-wrapped mid-sentence.
+  const lines = [];
+  for (const line of text.split("\n").map((l) => l.replace(/ {2,}/g, " ").trim())) {
+    const prev = lines.at(-1);
+    if (line && prev && /^[a-z(]/.test(line) && !/[.:;!?]$/.test(prev) && !looksLikeHeading(prev)) lines[lines.length - 1] = `${prev} ${line}`;
+    else lines.push(line);
+  }
+  // Groups of consecutive non-blank lines.
+  const groups = [[]];
+  for (const line of lines) {
+    if (line) groups.at(-1).push(line);
+    else if (groups.at(-1).length) groups.push([]);
+  }
+  const blocks = [];
+  for (const group of groups.filter((g) => g.length)) {
+    const headingLike = (i) => !BULLET_RE.test(group[i]) && looksLikeHeading(group[i]);
+    const body = group.filter((_, i) => !(headingLike(i) && (i === 0 || group[i].endsWith(":"))));
+    // Several short lines in a row read as a list even without bullet marks.
+    const listy = body.length >= 2 && body.every((l) => l.length <= 300);
+    // In a list, only the first line (or one ending in ":") can head it; between paragraphs any title-like line can.
+    const headingAt = (i) => headingLike(i) && (group.length === 1 || !listy || i === 0 || group[i].endsWith(":"));
+    group.forEach((line, i) => {
+      if (headingAt(i)) blocks.push({ type: "h", text: line });
+      else if (BULLET_RE.test(line)) blocks.push({ type: "li", text: line.replace(BULLET_RE, "") });
+      else blocks.push({ type: listy ? "li" : "p", text: line });
+    });
+  }
+  return blocks.filter((b) => b.text);
+}
+
+function formatDescription(raw) {
+  let out = "";
+  let prev = null;
+  for (const b of descriptionBlocks(raw)) {
+    const tight = prev && ((b.type === "li" && (prev === "li" || prev === "h")) || (b.type === "p" && prev === "h"));
+    out += (prev ? (tight ? "\n" : "\n\n") : "") + (b.type === "li" ? `• ${b.text}` : b.text);
+    prev = b.type;
+  }
+  return out;
+}
+
+function descriptionHtml(raw) {
+  let html = "";
+  let inList = false;
+  for (const b of descriptionBlocks(raw)) {
+    if (b.type === "li" && !inList) { html += "<ul>"; inList = true; }
+    if (b.type !== "li" && inList) { html += "</ul>"; inList = false; }
+    html += b.type === "h" ? `<h3>${esc(b.text)}</h3>` : b.type === "li" ? `<li>${esc(b.text)}</li>` : `<p>${esc(b.text)}</p>`;
+  }
+  return html + (inList ? "</ul>" : "");
+}
+
+// Replace a textarea's text in a way Ctrl+Z can undo.
+function replaceText(textarea, text) {
+  textarea.focus();
+  textarea.select();
+  if (!document.execCommand("insertText", false, text)) textarea.value = text;
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  textarea.setSelectionRange(0, 0);
+  textarea.scrollTop = 0;
+}
+
+function openReader(text, heading) {
+  const root = $("#reader-root");
+  root.innerHTML = `
+    <div class="scrim reader-scrim" data-close-reader></div>
+    <div class="reader" role="dialog" aria-modal="true" aria-label="Job description">
+      <div class="reader-head">
+        <div><div class="crumb">Job description</div>${heading ? `<div class="reader-title">${esc(heading)}</div>` : ""}</div>
+        <div class="spacer"></div>
+        <button type="button" class="btn" id="reader-copy">Copy</button>
+        <button type="button" class="btn btn-ghost" data-close-reader aria-label="Close">Esc</button>
+      </div>
+      <article class="reader-body">${text.trim() ? descriptionHtml(text) : `<p class="muted">No job description yet. Paste the posting into the box and it will show here.</p>`}</article>
+    </div>`;
+  root.querySelectorAll("[data-close-reader]").forEach((el) => (el.onclick = closeReader));
+  $("#reader-copy").onclick = async () => {
+    await navigator.clipboard.writeText(formatDescription(text));
+    toast("Copied");
+  };
+  $("#reader-copy").focus();
+}
+function closeReader() {
+  $("#reader-root").innerHTML = "";
+  $("#expand-desc")?.focus();
+}
+
+function formatAllDescriptions() {
+  const apps = state.data.applications.filter((a) => a.description && formatDescription(a.description) !== a.description);
+  if (!apps.length) return toast("All job descriptions are already formatted");
+  if (!confirm(`Format the job descriptions of ${plural(apps.length, "application")}?\n\nOnly spacing, bullets and headings change; no words are removed. Today's backup in ${APP_DIR}\\${BACKUPS_DIR} keeps the originals.`)) return;
+  for (const app of apps) app.description = formatDescription(app.description);
+  scheduleSave();
+  toast(`Formatted ${plural(apps.length, "job description")}`);
+}
+
+const LINK_HINT ="Fills in what it can from the link itself, like the company and where you found it. The page isn't opened.";
 function sourceChoices() {
   const seen = new Map();
   for (const s of [...state.data.applications.map((a) => a.source), ...SOURCES]) {
@@ -2082,6 +2244,7 @@ function closeDrawer() {
 // =====================================================================
 document.addEventListener("keydown", (event) => {
   if (!state.data) return;
+  if (event.key === "Escape" && $("#reader-root")?.innerHTML) { event.preventDefault(); return closeReader(); }
   if (event.key === "Escape" && state.drawer) { event.preventDefault(); return closeDrawer(); }
   const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
   if (typing || state.drawer || event.ctrlKey || event.metaKey || event.altKey) return;
