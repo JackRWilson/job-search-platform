@@ -303,6 +303,11 @@ details.versions summary:hover { color: var(--text); }
 .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
 .section textarea { border-color: var(--border); resize: vertical; min-height: 90px; }
 .section-title { display: flex; align-items: center; }
+.props .field-note { grid-column: 2; font-size: 12px; color: var(--faint); margin: -4px 0 4px 9px; }
+.menu-field select.block { display: block; width: 100%; margin: 5px 0 0; padding: 4px 6px; }
+.tag.default { background: color-mix(in srgb, #14b8a6 16%, transparent); color: #0f766e; }
+@media (prefers-color-scheme: dark) { .tag.default { color: #5eead4; } }
+.inline-actions { display: flex; gap: 8px; }
 .section-actions { margin-left: auto; display: flex; gap: 14px; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
 .reader-scrim { z-index: 25; }
 .reader {
@@ -432,7 +437,7 @@ details.versions summary:hover { color: var(--text); }
 // =====================================================================
 // Constants
 // =====================================================================
-const APP_VERSION = "2026.12.14-7";
+const APP_VERSION = "2026.12.15-1";
 const APP_DIR = "_pathway";
 const DATA_FILE = "data.json";
 const VERSIONS_DIR = "versions";
@@ -638,6 +643,7 @@ function normalizeData(raw) {
       history: Array.isArray(a.history) ? a.history : [],
     })),
     resumes: Array.isArray(raw?.resumes) ? raw.resumes : [],
+    settings: raw?.settings && typeof raw.settings === "object" ? raw.settings : {},
   };
 }
 
@@ -1281,6 +1287,9 @@ function renderShell() {
             <label class="menu-field">Suggest "No response" after ${staleDaysSelect("menu-stale-days")}</label>
             <label class="menu-field"><input type="checkbox" id="auto-format" ${autoFormat() ? "checked" : ""}> Format job descriptions when pasted</label>
             <button data-action="format-all">Format all job descriptions…</button>
+            <hr>
+            <label class="menu-field">Default resume for new applications
+              <select id="default-resume" class="block"></select></label>
             <div class="menu-note">Pathway also saves a backup automatically every day in <b>${APP_DIR}\\${BACKUPS_DIR}</b> (last ${KEEP_BACKUPS} days). Your data lives in your folder, not the browser, so clearing cookies won't touch it.</div>
           </div>
         </details>
@@ -1363,6 +1372,8 @@ function renderView() {
     if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret);
   }
   bind(view);
+  const defaultSelect = $("#default-resume");
+  if (defaultSelect) defaultSelect.innerHTML = defaultResumeOptions();
   const menuDays = $("#menu-stale-days");
   if (menuDays) menuDays.value = String(state.staleDays);
   renderStatusBar();
@@ -1371,6 +1382,7 @@ function renderView() {
 // "No response after N days" can be changed from the banner or the settings menu.
 document.addEventListener("change", (event) => {
   if (state.data && event.target.matches?.("[data-stale-days]")) setStaleDays(Number(event.target.value));
+  if (event.target.id === "default-resume") setDefaultResume(event.target.value);
   if (event.target.id === "auto-format") {
     localStorage.setItem("pathway.autoFormat", event.target.checked ? "on" : "off");
     toast(event.target.checked ? "Job descriptions will be formatted when you paste them" : "Pasted job descriptions are kept exactly as pasted");
@@ -1618,6 +1630,8 @@ function resumeDetailHtml(doc) {
   const o = outcomes(apps);
   const all = outcomes(state.data.applications);
   const sub = doc.path.split("/").slice(0, -1).join(" / ");
+  const pref = defaultResumePref();
+  const isDefaultFile = pref.mode === "file" && pref.path === doc.path;
   const copyLabel = (v) =>
     v.id === latest.id ? (latest.inFolder ? "Current file" : "Last saved copy") : `Earlier copy · ${fmtStamp(v.modifiedAt)}`;
 
@@ -1631,7 +1645,12 @@ function resumeDetailHtml(doc) {
           <div class="subtitle">${sub ? `${esc(sub)} · ` : ""}${doc.versions.length === 1 ? "1 copy" : `${doc.versions.length} copies`} saved${latest.inFolder ? "" : ` · <span class="tag">Not in folder</span>`}</div>
         </div>
       </div>
-      <button class="btn" data-resume="${latest.id}">Open ${latest.inFolder ? "current file" : "last copy"}</button>
+      <div class="inline-actions">
+        ${isDefaultFile
+          ? `<button class="btn" data-action="clear-default" title="New applications go back to using the resume from your last application">Stop using as default</button>`
+          : latest.inFolder ? `<button class="btn" data-action="make-default" title="New applications will start with this resume; you can still change it on each one">Make default</button>` : ""}
+        <button class="btn" data-resume="${latest.id}">Open ${latest.inFolder ? "current file" : "last copy"}</button>
+      </div>
     </div>`;
 
   const statsHtml = `
@@ -1673,6 +1692,7 @@ function resumesHtml() {
     if (doc) return resumeDetailHtml(doc);
     state.resumePath = null;
   }
+  const defaultId = defaultResumeId();
   const inFolder = docs.filter((d) => d.latest.inFolder).length;
   const q = state.resumeSearch.trim().toLowerCase();
   const shown = q ? docs.filter((d) => d.path.toLowerCase().includes(q)) : docs;
@@ -1699,7 +1719,7 @@ function resumesHtml() {
     return `<div class="doc">
       ${fileIcon(latest)}
       <div class="doc-body">
-        <div class="doc-name"><button class="doc-open" data-doc="${esc(path)}" title="See the applications you sent this resume with">${esc(latest.name)}</button>${latest.inFolder ? "" : `<span class="tag">Not in folder</span>`}${usedTag(latest.used)}</div>
+        <div class="doc-name"><button class="doc-open" data-doc="${esc(path)}" title="See the applications you sent this resume with">${esc(latest.name)}</button>${latest.id === defaultId ? `<span class="tag default" title="New applications start with this resume">Default</span>` : ""}${latest.inFolder ? "" : `<span class="tag">Not in folder</span>`}${usedTag(latest.used)}</div>
         <div class="doc-meta">${sub ? `${esc(sub)} · ` : ""}${fmtStamp(latest.modifiedAt)} · ${fmtSize(latest.size)}</div>
         ${older.length ? `<details class="versions"><summary>${older.length === 1 ? "1 earlier copy" : `${older.length} earlier copies`} from before you edited it</summary>
           ${older.map((v) => `<div class="version"><span>${fmtStamp(v.modifiedAt)} · ${fmtSize(v.size)}${v.used ? ` · used in ${plural(v.used, "application")}` : ""}</span>
@@ -1727,6 +1747,8 @@ function bindResumes(view) {
   view.onclick = (event) => {
     const target = event.target;
     if (target.closest("[data-action='sync']")) return syncResumes();
+    if (target.closest("[data-action='make-default']")) return setDefaultResume(`file:${state.resumePath}`);
+    if (target.closest("[data-action='clear-default']")) return setDefaultResume("last");
     const id = target.closest("[data-resume]")?.dataset.resume;
     if (id) return openResume(id);
     const doc = target.closest("[data-doc]")?.dataset.doc;
@@ -1897,7 +1919,7 @@ function resumeOptions(selectedId) {
 
 function openDrawer(existing) {
   const isNew = !existing;
-  const app = existing || blankApplication();
+  const app = existing || { ...blankApplication(), resumeId: defaultResumeId() };
   const history = [...app.history].reverse();
   $("#drawer-root").innerHTML = `
     <div class="scrim" data-close></div>
@@ -1927,6 +1949,7 @@ function openDrawer(existing) {
               <select id="f-resume" name="resumeId">${resumeOptions(app.resumeId)}</select>
               <button type="button" class="link-btn" id="open-resume" title="Opens the exact copy you sent, even if you've edited the file since" ${app.resumeId ? "" : "hidden"}>Open</button>
             </div>
+            ${isNew && app.resumeId ? `<div class="field-note" id="resume-note">${defaultResumeNote()}</div>` : ""}
 
             ${isNew ? "" : `<label for="f-url">Posting URL</label>
             <div class="inline">
@@ -1935,7 +1958,7 @@ function openDrawer(existing) {
             </div>`}
 
             <label for="f-location">Location</label>
-            <input id="f-location" name="location" placeholder="City, State" value="${esc(app.location)}">
+            <input id="f-location" name="location" list="locations" placeholder="City, State" value="${esc(app.location)}" autocomplete="off">
 
             <label for="f-mode">Work mode</label>
             <select id="f-mode" name="workMode">
@@ -1953,7 +1976,7 @@ function openDrawer(existing) {
             <input id="f-salary" name="salary" placeholder="e.g. $85–100k or $25/hr" value="${esc(app.salary)}">
 
             <label for="f-source">Found via</label>
-            <input id="f-source" name="source" list="sources" placeholder="LinkedIn, referral…" value="${esc(app.source)}">
+            <input id="f-source" name="source" list="sources" placeholder="LinkedIn, referral…" value="${esc(app.source)}" autocomplete="off">
 
             <label for="f-contact">Contact</label>
             <input id="f-contact" name="contactName" placeholder="Recruiter or hiring manager" value="${esc(app.contactName)}">
@@ -1962,7 +1985,8 @@ function openDrawer(existing) {
             <input id="f-email" name="contactEmail" type="email" value="${esc(app.contactEmail)}">
 
           </div>
-          <datalist id="sources">${sourceChoices().map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
+          <datalist id="sources">${pastValues("source").map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
+          <datalist id="locations">${pastValues("location").map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
 
           <div class="section">
             <div class="section-title">Notes</div>
@@ -2009,7 +2033,14 @@ function openDrawer(existing) {
   $("#f-status").onchange = () => {
     if ($("#f-status").value !== "saved" && !$("#f-applied").value) $("#f-applied").value = todayISO();
   };
-  $("#f-resume").onchange = () => ($("#open-resume").hidden = !$("#f-resume").value);
+  $("#f-resume").onchange = () => {
+    $("#open-resume").hidden = !$("#f-resume").value;
+    $("#resume-note")?.remove(); // you picked one yourself
+  };
+  attachSuggest($(".title-input"), "title");
+  attachSuggest($(".company-input"), "company");
+  attachSuggest($("#f-location"), "location");
+  attachSuggest($("#f-source"), "source");
   $("#open-resume").onclick = () => openResume($("#f-resume").value);
   const desc = $("#f-description");
   $("#format-desc").onclick = () => {
@@ -2173,12 +2204,103 @@ function formatAllDescriptions() {
 }
 
 const LINK_HINT ="Fills in what it can from the link itself, like the company and where you found it. The page isn't opened.";
-function sourceChoices() {
+// ---------- Suggestions from what you've entered before ----------
+// A field's earlier values, most used first (ties: most recent). Sources also offer the common ones.
+function pastValues(field) {
   const seen = new Map();
-  for (const s of [...state.data.applications.map((a) => a.source), ...SOURCES]) {
-    if (s && !seen.has(norm(s))) seen.set(norm(s), s);
+  for (const a of state.data.applications) {
+    const value = String(a[field] || "").trim();
+    if (!value) continue;
+    const key = value.toLowerCase();
+    const entry = seen.get(key) || { value, n: 0, last: -1 };
+    entry.n++;
+    if ((a.createdAt || 0) >= entry.last) Object.assign(entry, { value, last: a.createdAt || 0 });
+    seen.set(key, entry);
   }
-  return [...seen.values()];
+  if (field === "source") {
+    for (const value of SOURCES) if (![...seen.keys()].some((k) => norm(k) === norm(value))) seen.set(value.toLowerCase(), { value, n: 0, last: -1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n || b.last - a.last).map((e) => e.value);
+}
+
+// Type-ahead: complete the rest of an earlier value and select it, so typing on replaces it.
+// Tab, Enter or → keeps the suggestion; Esc or Backspace drops it.
+function attachSuggest(input, field) {
+  if (!input) return;
+  const values = pastValues(field);
+  const accept = () => {
+    const match = input.dataset.match;
+    if (match && input.value.toLowerCase() === match.toLowerCase()) input.value = match; // use your earlier spelling
+    delete input.dataset.match;
+  };
+  input.addEventListener("input", (event) => {
+    delete input.dataset.match;
+    if (event.isComposing || event.inputType !== "insertText") return;
+    const typed = input.value;
+    if (!typed.trim() || input.selectionStart !== typed.length) return;
+    const match = values.find((v) => v.length > typed.length && v.toLowerCase().startsWith(typed.toLowerCase()));
+    if (!match) return;
+    input.value = typed + match.slice(typed.length);
+    input.setSelectionRange(typed.length, input.value.length);
+    input.dataset.match = match;
+  });
+  input.addEventListener("keydown", (event) => {
+    if (!input.dataset.match || input.selectionStart === input.selectionEnd) return;
+    if (event.key === "Enter" || event.key === "ArrowRight" || event.key === "End") {
+      event.preventDefault();
+      accept();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation(); // don't close the panel, just drop the suggestion
+      input.value = input.value.slice(0, input.selectionStart);
+      delete input.dataset.match;
+    }
+  });
+  input.addEventListener("blur", accept);
+}
+
+// ---------- Default resume for new applications ----------
+const defaultResumePref = () => state.data.settings.defaultResume || { mode: "last" };
+function defaultResumeId() {
+  const pref = defaultResumePref();
+  const docs = resumeDocuments();
+  const latestOf = (path) => docs.find((d) => d.path === path)?.latest;
+  if (pref.mode === "none") return "";
+  if (pref.mode === "file") return latestOf(pref.path)?.id || "";
+  if (pref.mode === "newest") {
+    return docs.filter((d) => d.latest.inFolder).sort((a, b) => b.latest.modifiedAt - a.latest.modifiedAt)[0]?.latest.id || "";
+  }
+  // "last": the resume on your most recent application, as the file is now.
+  const last = state.data.applications
+    .filter((a) => resumeById(a.resumeId))
+    .sort((a, b) => (b.appliedDate || "").localeCompare(a.appliedDate || "") || (b.createdAt || 0) - (a.createdAt || 0))[0];
+  if (!last) return "";
+  const r = resumeById(last.resumeId);
+  const now = latestOf(r.path);
+  return now?.inFolder ? now.id : r.id;
+}
+function defaultResumeNote() {
+  return {
+    last: "Same resume as your last application.",
+    newest: "Your newest resume file.",
+    file: "Your default resume.",
+  }[defaultResumePref().mode] + " Change it here, or set a default in Settings.";
+}
+function defaultResumeOptions() {
+  const pref = defaultResumePref();
+  const chosen = pref.mode === "file" ? `file:${pref.path}` : pref.mode;
+  const opt = (value, label) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`;
+  const files = resumeGroups(resumeDocuments().filter((d) => d.latest.inFolder || `file:${d.path}` === chosen));
+  return opt("last", "Same as my last application") + opt("newest", "Newest file in my folder") + opt("none", "None")
+    + files.map(({ folder, docs }) => `<optgroup label="${esc(folder || "Other files")}">${docs.map((d) => opt(`file:${d.path}`, d.latest.name)).join("")}</optgroup>`).join("");
+}
+function setDefaultResume(value) {
+  state.data.settings.defaultResume = value.startsWith("file:") ? { mode: "file", path: value.slice(5) } : { mode: value };
+  scheduleSave();
+  renderView();
+  const r = resumeById(defaultResumeId());
+  toast(r ? `New applications will start with ${resumeLabel(r)}` : "New applications will start with no resume");
 }
 // Fill empty fields (or ones a previous link filled) from a pasted job link.
 function fillFromLink(form, raw) {
